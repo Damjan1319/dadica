@@ -14,8 +14,8 @@
    COLOUR and TYPE: breskva podloga, korala za akcije, šljiva za tekst, menta za slobodno; Fredoka + Inter
    LAYOUT: jedna kolona do 480px, uloge na vrhu, vodič ispod, meni pri dnu */
 :root{color-scheme:light dark;
- --bg:light-dark(#FFF6EE,#17131D);--card:light-dark(#FFFFFF,#231D2B);--ink:light-dark(#2A2340,#F3EEF8);--mut:light-dark(#625A78,#B7AEC6);
- --line:light-dark(#F0E3D8,#352C40);--pri:light-dark(#D94F3D,#FF8A76);--pri-ink:light-dark(#fff,#2A1010);--pri-s:light-dark(#FFE6DE,#3A2226);
+ --bg:light-dark(#FFFFFF,#17131D);--card:light-dark(#FFFFFF,#231D2B);--ink:light-dark(#2A2340,#F3EEF8);--mut:light-dark(#625A78,#B7AEC6);
+ --line:light-dark(#ECE8F1,#352C40);--pri:light-dark(#D94F3D,#FF8A76);--pri-ink:light-dark(#fff,#2A1010);--pri-s:light-dark(#FFE6DE,#3A2226);
  --mint:light-dark(#137A5B,#5FD3A8);--mint-s:light-dark(#DDF5EC,#17352B);--warn:light-dark(#8A4B00,#FFC979);--warn-s:light-dark(#FFF0CF,#3A2E15);
  --red:light-dark(#A11D1D,#FFA3A3);--red-s:light-dark(#FDE4E4,#3D1B1F);--plum:light-dark(#2A2340,#3A3150);--sh:0 1px 2px rgba(42,35,64,.06),0 6px 20px rgba(42,35,64,.06)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -53,7 +53,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,label.up:focus-wit
 .price{font:600 19px Fredoka,Inter,sans-serif;text-align:right;white-space:nowrap}.price small{display:block;font:500 11px Inter;color:var(--mut)}
 .big{font:600 clamp(30px,9vw,40px)/1 Fredoka,Inter,sans-serif;white-space:nowrap}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.fact{background:var(--bg);border-radius:14px;padding:10px;text-align:center}.fact b{display:block;font:600 18px Fredoka,Inter,sans-serif}.fact span{font-size:11.5px;color:var(--mut)}
+.fact{background:light-dark(#F7F5FA,#17131D);border-radius:14px;padding:10px;text-align:center}.fact b{display:block;font:600 18px Fredoka,Inter,sans-serif}.fact span{font-size:11.5px;color:var(--mut)}
 .cal{display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:5px;align-items:stretch}
 .cal .hd{font-size:11.5px;color:var(--mut);font-weight:600;text-align:center;padding-bottom:2px}
 .cal .dl{font-size:12.5px;font-weight:600;display:flex;align-items:center}
