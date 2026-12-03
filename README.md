@@ -16,8 +16,8 @@ Na ekranu za prijavu postoji dugme „Popuni“ za svaki nalog.
 
 Aplikacija radi kao da je puštena, samo sa tri test naloga. Nema vodiča ni simulacija vremena.
 
-- **Porodica**: popunjava profil, grad i decu (Moj profil), traži dadilje po gradu, danu i delu dana, zakazuje upoznavanje, posle dogovora zakazuje čuvanje u slobodnom terminu, prati dnevnik i ocenjuje.
-- **Dadilja**: popunjava svoje podatke i gradove u kojima radi, pravi raspored (Raspored: za svaki termin bira grad), prihvata upoznavanja i čuvanja, na dan čuvanja potvrđuje dolazak, vodi dnevnik i završava čuvanje. Trajanje se računa po stvarnom vremenu.
+- **Porodica**: popunjava profil, grad i decu (Moj profil), traži dadilje po gradu i tačnom vremenu (početak + trajanje od 1 sata do 3 dana), zakazuje upoznavanje, posle dogovora zakazuje čuvanje u slobodnom terminu, prati dnevnik i ocenjuje.
+- **Dadilja**: popunjava svoje podatke i gradove u kojima radi, pravi raspored (Raspored: slobodni periodi od–do sa gradom, preko noći ili više dana, brzi izbori i ponavljanje; najkraće čuvanje i cena za ceo dan), prihvata upoznavanja i čuvanja, na dan čuvanja potvrđuje dolazak, vodi dnevnik i završava čuvanje. Trajanje se računa po stvarnom vremenu.
 - **Admin**: odobrava provere i rešava prijave. Dugme „Obriši test podatke“ vraća sve na početak za sva tri naloga.
 
 ## Postavljanje na GitHub Pages (besplatno)
