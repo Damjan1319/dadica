@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dadica – test</title>
+<link rel="icon" href="dadica-znak.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: topla i jasna — kao vaspitačica koja sve objasni, ali ne pušta nepoznate u kuću
+   IDEA: prava aplikacija + vodič; svaka dadilja ima profil kao malu ličnu kartu i kalendar koji živi
+   PICTURE: profil dadilje sa slikom i nedeljnim kalendarom slobodno/zauzeto
+   COLOUR and TYPE: breskva podloga, korala za akcije, šljiva za tekst, menta za slobodno; Fredoka + Inter
+   LAYOUT: jedna kolona do 480px, uloge na vrhu, vodič ispod, meni pri dnu */
+:root{color-scheme:light dark;
+ --bg:light-dark(#FFF6EE,#17131D);--card:light-dark(#FFFFFF,#231D2B);--ink:light-dark(#2A2340,#F3EEF8);--mut:light-dark(#625A78,#B7AEC6);
+ --line:light-dark(#F0E3D8,#352C40);--pri:light-dark(#D94F3D,#FF8A76);--pri-ink:light-dark(#fff,#2A1010);--pri-s:light-dark(#FFE6DE,#3A2226);
+ --mint:light-dark(#137A5B,#5FD3A8);--mint-s:light-dark(#DDF5EC,#17352B);--warn:light-dark(#8A4B00,#FFC979);--warn-s:light-dark(#FFF0CF,#3A2E15);
+ --red:light-dark(#A11D1D,#FFA3A3);--red-s:light-dark(#FDE4E4,#3D1B1F);--plum:light-dark(#2A2340,#3A3150);--sh:0 1px 2px rgba(42,35,64,.06),0 6px 20px rgba(42,35,64,.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;margin:0;line-height:1.1}
+h1{font-size:clamp(25px,7.5vw,32px)}h2{font-size:20px}h3{font-size:17px}p{margin:0}
+.app{max-width:480px;margin:0 auto;padding:0 16px 110px;display:flex;flex-direction:column;gap:14px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 6px;display:flex;flex-direction:column;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font:600 22px Fredoka,Inter,sans-serif;color:var(--ink)}
+.roles{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 2px 4px}
+.role{position:relative;flex:none;min-height:48px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Inter;cursor:pointer;padding:4px 12px 4px 6px;display:flex;align-items:center;gap:8px;text-align:left}
+.role small{display:block;font-weight:500;color:var(--mut);font-size:11px;line-height:1.1}
+.role.on{border-color:var(--pri);background:var(--pri-s)}
+.dot{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--pri);color:var(--pri-ink);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.guide{background:var(--plum);color:#fff;border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.guide .n{font:600 13px Fredoka,Inter,sans-serif;background:#FFD9C4;color:#2A2340;border-radius:10px;padding:6px 8px;flex:none}
+.card{background:var(--card);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh);border:1px solid var(--line)}
+.card.peach{background:var(--pri-s);box-shadow:none;border-color:transparent}.card.mint{background:var(--mint-s);box-shadow:none;border-color:transparent}
+.card.warn{background:var(--warn-s);box-shadow:none;border-color:transparent}
+.card.plum{background:var(--plum);color:#fff;border-color:transparent}.card.plum .m{color:#D7CFE6}
+button.card{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+.row{display:flex;gap:10px;align-items:center}.sb{justify-content:space-between}.g{flex:1}
+.m{color:var(--mut)}.s{font-size:13px}
+.btn{min-height:50px;border-radius:16px;border:none;background:var(--pri);color:var(--pri-ink);font:600 15px Inter;cursor:pointer;width:100%;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.o{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}.btn.k{background:var(--plum);color:#fff}.btn.lt{background:#FFD9C4;color:#2A2340}
+.btn.d{background:var(--card);color:var(--red);border:1.5px solid var(--line)}.btn.sm{min-height:44px;width:auto;font-size:14px;padding:0 14px}
+.btn:disabled{opacity:.45;cursor:default}.btns{display:flex;gap:8px}.btns>*{flex:1}
+button:focus-visible,select:focus-visible,input:focus-visible,label.up:focus-within{outline:3px solid #FF9F8C;outline-offset:2px}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.ok{background:var(--mint-s);color:var(--mint)}.wait{background:var(--warn-s);color:var(--warn)}.off{background:var(--line);color:var(--mut)}.bad{background:var(--red-s);color:var(--red)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;padding:5px 9px;border-radius:9px;background:var(--line);color:var(--mut)}.tag.ok{background:var(--mint-s);color:var(--mint)}.tag.p{background:var(--pri-s);color:var(--pri)}
+.ph{border-radius:18px;overflow:hidden;flex:none;display:block}.ph img,.ph svg{width:100%;height:100%;object-fit:cover;display:block}
+.price{font:600 19px Fredoka,Inter,sans-serif;text-align:right;white-space:nowrap}.price small{display:block;font:500 11px Inter;color:var(--mut)}
+.big{font:600 clamp(30px,9vw,40px)/1 Fredoka,Inter,sans-serif;white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fact{background:var(--bg);border-radius:14px;padding:10px;text-align:center}.fact b{display:block;font:600 18px Fredoka,Inter,sans-serif}.fact span{font-size:11.5px;color:var(--mut)}
+.cal{display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:5px;align-items:stretch}
+.cal .hd{font-size:11.5px;color:var(--mut);font-weight:600;text-align:center;padding-bottom:2px}
+.cal .dl{font-size:12.5px;font-weight:600;display:flex;align-items:center}
+.slot{min-height:44px;border-radius:11px;border:1.5px solid transparent;font:600 11.5px Inter;cursor:default;display:flex;align-items:center;justify-content:center;padding:2px;text-align:center}
+.slot.free{background:var(--mint-s);color:var(--mint)}.slot.busy{background:var(--red-s);color:var(--red)}.slot.no{background:var(--line);color:var(--mut)}
+.slot.mine{background:var(--pri-s);color:var(--pri);border-color:var(--pri)}
+button.slot{cursor:pointer}button.slot.free:hover{border-color:var(--mint)}.slot.sel{outline:3px solid var(--pri);outline-offset:1px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:4px;vertical-align:-1px}
+select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;min-height:46px;padding:0 12px;width:100%}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
+.chip{min-height:44px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter;cursor:pointer}
+.chip.on{border-color:var(--pri);background:var(--pri-s);color:var(--pri)}
+.alert{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--red-s);color:var(--red);font-size:14px}
+.card.plum .alert{background:rgba(255,120,120,.2);color:#FFD0D0}
+.empty{padding:20px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:22px}
+.vi{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.vi:last-child{border:0}
+.vi .ic{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}
+.tl-i{display:flex;gap:12px;padding-bottom:10px}.tl-d{width:48px;height:32px;border-radius:10px;background:var(--pri-s);color:var(--pri);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stars{display:flex;gap:2px}.stars button{background:none;border:none;cursor:pointer;color:var(--line);min-width:44px;min-height:44px;padding:0}.stars button.on{color:#F2A900}
+.step{display:flex;gap:12px;align-items:flex-start}.step .k{width:32px;height:32px;border-radius:11px;background:var(--pri);color:var(--pri-ink);font:600 15px Fredoka,Inter,sans-serif;display:flex;align-items:center;justify-content:center;flex:none}
+label.up{cursor:pointer}label.up input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+.nav div{display:flex;justify-content:space-around;width:100%;max-width:480px;padding:6px 6px 10px}
+.nav button{background:none;border:none;font:600 11px Inter;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;min-height:48px;justify-content:center;cursor:pointer}.nav button.on{color:var(--pri)}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--plum);color:#fff;padding:12px 16px;border-radius:16px;font-size:14px;max-width:min(92vw,440px);z-index:9;transition:opacity .3s;pointer-events:none}
+.hero{background:var(--pri);color:var(--pri-ink);border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:10px}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><p class="m" style="padding-top:20px">Učitavam test…</p></div>
+<nav class="nav" id="nav"></nav>
+<div class="toast" id="toast" style="opacity:0" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script>
+{
+const KEY='dadica-gh-data-v1';
+const P={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5 6.5-5s5.7 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.3 3.5 5"/>',list:'<path d="M4 6h16M4 12h16M4 18h10"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',back:'<path d="M15 6l-6 6 6 6"/>',pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.5"/>',star:'<path fill="currentColor" stroke="none" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',check:'<path d="M5 12l5 5L20 7"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 1.7-2 3-2s2.5.5 3 2M14 10h4M14 13h3"/>',talk:'<path d="M4 5h16v11H9l-5 4z"/>',cross:'<path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',hand:'<path d="M7 11l3-3 3 3 4-4M3 14l4 4h6l7-7"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',ref:'<path d="M7 4h10v16l-5-3-5 3z"/>'};
+const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const LOGO=(s=34)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#D94F3D"/><path d="M12.5 31 L32 14.5 L51.5 31" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="31.5" r="5.2" fill="#fff"/><path d="M18.5 50v-5a7.5 7.5 0 0 1 15 0v5z" fill="#fff"/><circle cx="40.5" cy="37.5" r="3.8" fill="#fff"/><path d="M35 50v-3a5.5 5.5 0 0 1 11 0v3z" fill="#fff"/></svg>`;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DK=['Ned','Pon','Uto','Sre','Čet','Pet','Sub'];
+const BL=[['j','Jutro','08–12',4,'08:00'],['p','Popodne','12–17',5,'12:00'],['v','Veče','17–22',5,'17:00']];
+const bl=k=>BL.find(b=>b[0]===k);
+const LOGS={jelo:'Jelo',spava:'Zaspao/la',budan:'Probudio/la se',igra:'Igra',pelena:'Pelena',napolju:'Napolju'};
+const VER=[['phone','Telefon potvrđen','SMS kod pri registraciji','phone'],['id','Identitet proveren','Državni eID ili LK + selfi; slika se briše posle provere','card'],['meet','Razgovor sa timom','Video razgovor od 15–20 min','talk'],['refs','Preporuke provere','Tim je pozvao 2 porodice za koje je čuvala','ref'],['aid','Kurs prve pomoći','Sertifikat pogledan, zabeležen datum','cross']];
+const ROLES=[['j','Jelena','mama'],['t','Teodora','dadilja'],['m','Milica','dadilja'],['s','Sara','nova dadilja'],['a','Damjan','admin (ti)']];
+const iso=d=>{const z=new Date(d);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')};
+const addDays=n=>iso(Date.now()+n*864e5);const DAYS=[...Array(7)].map((_,i)=>addDays(i));
+const fday=d=>d===DAYS[0]?'Danas':d===DAYS[1]?'Sutra':DK[new Date(d+'T12:00').getDay()]+' '+Number(d.slice(8))+'.'+Number(d.slice(5,7))+'.';
+const din=n=>Math.round(n).toLocaleString('sr-RS')+' din';
+const first=n=>n.split(' ')[0];
+function genCal(pat){const c={};DAYS.forEach((d,i)=>{c[d]={};BL.forEach(([k],j)=>{c[d][k]=pat[(i*3+j)%pat.length]==='1'})});return c}
+
+function seed(){return{me:'j',intro:true,view:{j:'home',t:'home',m:'home',s:'home',a:'home'},nid:1,rid:1,star:5,tags:[],pick:null,meetMode:'uživo',flags:{},blocked:[],
+ users:{
+  j:{name:'Jelena Stojanović',role:'p',addr:'Kralja Petra 5, Ub',phone:'065 111 2223',kids:[{n:'Maša',a:'4 god.',al:'kikiriki',r:'Spavanje u 20:30, dve priče.'},{n:'Luka',a:'1 god.',al:'',r:'Flašica u 20:00.'}],home:'Mama i tata; mačka (zatvorena u sobi); kamera u dnevnoj sobi',base:{n:3,sum:15}},
+  t:{name:'Teodora Marković',role:'s',phone:'064 999 8887',age:22,job:'Studentkinja predškolskog vaspitanja',exp:3,price:600,km:.7,kidsAge:'1–8 godina',about:'Volim crtanje, priče i igre napolju. Čuvala sam decu komšija i rođaka, a sada vežbam u vrtiću.',av:{bg:'#FFD9C4',skin:'#F1C6A6',hair:'#5B3A29',long:1,shirt:'#D94F3D'},ver:{phone:'ok',id:'ok',meet:'ok',refs:'ok',aid:'ok'},base:{n:12,sum:59,done:14,repeat:5},cal:genCal('101110011101111010110')},
+  m:{name:'Milica Jovanović',role:'s',phone:'063 123 1234',age:34,job:'Mama dvoje dece, radi od kuće',exp:10,price:700,km:1.9,kidsAge:'0–10 godina',about:'Imam dvoje svoje dece i iskustva sa bebama. Mirna sam i strpljiva, kuvam ako treba.',av:{bg:'#D6F0E5',skin:'#E8B892',hair:'#2B2420',bun:1,shirt:'#137A5B'},ver:{phone:'ok',id:'ok',meet:'ok',refs:'none',aid:'none'},base:{n:4,sum:18,done:5,repeat:1},cal:genCal('001001011001001001111')},
+  n:{name:'Ana Petrović',role:'s',phone:'061 777 1122',age:58,job:'Vaspitačica u penziji',exp:30,price:800,km:2.4,kidsAge:'0–6 godina',about:'Trideset godina u vrtiću. Volim male bebe i rutinu.',av:{bg:'#DCE4FB',skin:'#F3D2B8',hair:'#B9B4C4',bun:1,glasses:1,shirt:'#3A4FB0'},ver:{phone:'ok',id:'ok',meet:'ok',refs:'ok',aid:'ok'},base:{n:21,sum:103,done:40,repeat:9},cal:genCal('110110110000110110110')},
+  s:{name:'Sara Ilić',role:'s',phone:'062 555 6667',age:20,job:'Studentkinja psihologije',exp:1,price:500,km:1.2,kidsAge:'3–10 godina',about:'Čuvala sam rođake i decu prijatelja porodice.',av:{bg:'#FFEBB8',skin:'#F6D3B3',hair:'#C27A3A',long:1,shirt:'#8A4B00'},ver:{phone:'ok',id:'pending',meet:'pending',refs:'none',aid:'none'},base:{n:0,sum:0,done:0,repeat:0},cal:genCal('011')},
+  a:{name:'Damjan (admin)',role:'a'}},
+ meets:[],bk:[],rt:[],rep:[]};}
+const CFG=window.DADICA_CONFIG||{};const REMOTE=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+const LKEY='dadica-gh-ui-v1';
+const ACCOUNTS=[{email:'porodica@dadica.test',pass:'porodica123',id:'j',label:'Porodica',sub:'Jelena Stojanović'},{email:'dadilja@dadica.test',pass:'dadilja123',id:'t',label:'Dadilja',sub:'Teodora Marković'},{email:'admin@dadica.test',pass:'admin123',id:'a',label:'Admin',sub:'Damjan'}];
+let L;try{L=JSON.parse(localStorage.getItem(LKEY))}catch(e){}
+if(!L||!L.view)L={me:null,intro:true,view:{j:'home',t:'home',a:'home'},star:5,tags:[],pick:null,meetMode:'uživo',filter:null,rd:null,err:''};
+let S=null,SV=0,syncErr='',INP={};
+const save=()=>{try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}};
+function ensure(){for(const u of Object.values(S.users))if(u.role==='s'){u.cal=u.cal||{};DAYS.forEach((d,i)=>{if(!u.cal[d]){u.cal[d]={};BL.forEach(([k],j)=>{u.cal[d][k]=((i+j+u.name.length)%3)!==0})}})}}
+const HD=()=>({apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey,'Content-Type':'application/json'});
+const API=()=>CFG.supabaseUrl.replace(/\/$/,'')+'/rest/v1/dadica_state';
+async function pull(){const r=await fetch(API()+'?id=eq.1&select=data,version',{headers:HD(),cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const a=await r.json();
+ if(!a.length){const p=await fetch(API(),{method:'POST',headers:{...HD(),Prefer:'return=representation'},body:JSON.stringify({id:1,data:seed(),version:1})});if(p.ok){const x=await p.json();if(x.length)return x[0]}const r2=await fetch(API()+'?id=eq.1&select=data,version',{headers:HD(),cache:'no-store'});const b=await r2.json();if(!b.length)throw new Error('baza je prazna');return b[0]}return a[0]}
+async function push(data,v){const r=await fetch(API()+'?id=eq.1&version=eq.'+v,{method:'PATCH',headers:{...HD(),Prefer:'return=representation'},body:JSON.stringify({data,version:v+1,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error('HTTP '+r.status);const a=await r.json();return a.length?a[0]:null}
+function localLoad(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.users)S=seed();ensure()}
+function localSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let busyM=false;
+async function mutate(fn){if(!REMOTE){fn();ensure();localSave();render();return}
+ if(busyM)return;busyM=true;
+ try{for(let t=0;t<4;t++){const row=await pull();S=row.data;SV=row.version;ensure();const before=JSON.stringify(S);fn();if(JSON.stringify(S)===before){render();return}const ok=await push(S,SV);if(ok){S=ok.data;SV=ok.version;syncErr='';render();return}}
+  toast('Neko je u isto vreme menjao podatke. Pokušaj ponovo.');render()}catch(e){syncErr='Nema veze sa bazom ('+e.message+').';toast(syncErr);render()}finally{busyM=false}}
+async function refresh(){if(!REMOTE||busyM||!S)return;const a=document.activeElement;if(a&&a.matches&&a.matches('input,select,textarea'))return;try{const row=await pull();if(row.version!==SV){S=row.data;SV=row.version;ensure();render()}if(syncErr){syncErr='';render()}}catch(e){if(!syncErr){syncErr='Nema veze sa bazom.';render()}}}
+const U=id=>S.users[id];
+const canWork=id=>{const u=U(id);return u.role==='s'&&!u.susp&&u.ver.phone==='ok'&&u.ver.id==='ok'&&u.ver.meet==='ok'};
+let tT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.opacity=1;clearTimeout(tT);tT=setTimeout(()=>t.style.opacity=0,3600)}
+
+function face(id,size){const u=U(id);
+ if(u.photo&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u.photo))return`<span class="ph" style="width:${size}px;height:${size}px"><img src="${u.photo}" alt="${esc(u.name)}"></span>`;
+ const a=u.av||{bg:'#2A2340',skin:'#F1C6A6',hair:'#2A2340',shirt:'#D94F3D'};
+ if(u.role==='a')return`<span class="ph" style="width:${size}px;height:${size}px">${LOGO(size)}</span>`;
+ return`<span class="ph" style="width:${size}px;height:${size}px" role="img" aria-label="Slika: ${esc(u.name)}"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="${a.bg}"/>${a.long?`<path d="M15 36c0-14 7-22 17-22s17 8 17 22v20H15z" fill="${a.hair}"/>`:''}<path d="M16 64c0-10 7-15 16-15s16 5 16 15z" fill="${a.shirt}"/><circle cx="32" cy="33" r="12" fill="${a.skin}"/><path d="M20 32c0-9 5-14 12-14s12 5 12 14c-3-5-8-7-12-7s-9 2-12 7z" fill="${a.hair}"/>${a.bun?`<circle cx="32" cy="16" r="5.5" fill="${a.hair}"/>`:''}<circle cx="27.5" cy="34" r="1.4" fill="#2A2340"/><circle cx="36.5" cy="34" r="1.4" fill="#2A2340"/><path d="M28.5 38.5q3.5 3 7 0" stroke="#2A2340" stroke-width="1.5" fill="none" stroke-linecap="round"/>${a.glasses?'<g fill="none" stroke="#2A2340" stroke-width="1.2"><circle cx="27.5" cy="34" r="3.6"/><circle cx="36.5" cy="34" r="3.6"/><path d="M31.1 34h1.8"/></g>':''}</svg></span>`;}
+
+// stanje termina za dadilju: free | busy | no
+function slot(id,d,k){const u=U(id);if(S.bk.some(b=>b.sitter===id&&b.date===d&&b.block===k&&['accepted','in_progress','done'].includes(b.status)))return'busy';return u.cal[d]&&u.cal[d][k]?'free':'no'}
+function score(id){const u=U(id),b=u.base||{n:0,sum:0},rs=S.rt.filter(r=>r.to===id&&S.rt.some(x=>x.b===r.b&&x.from===r.to));
+ const n=b.n+rs.length;return{avg:n?((b.sum+rs.reduce((a,r)=>a+r.v,0))/n).toFixed(1):null,n,rs,done:(b.done||0)+S.bk.filter(x=>x.sitter===id&&x.status==='done').length,repeat:b.repeat||0,lvl:u.ver?Object.values(u.ver).filter(v=>v==='ok').length:0}}
+const rel=(p,s)=>{const m=S.meets.filter(x=>x.parent===p&&x.sitter===s).at(-1);return m?m:null};
+const deal=(p,s)=>{const m=rel(p,s);return m&&m.outcome==='deal'};
+const nextFree=id=>{for(const d of DAYS)for(const[k,n]of BL)if(slot(id,d,k)==='free')return fday(d)+', '+n.toLowerCase();return'nema slobodnih'};
+
+const firstMeet=()=>S.meets.find(m=>m.sitter==='t');const firstBk=()=>S.bk.find(b=>b.sitter==='t');
+const STEPS=[
+ ['j','pregleda dadilje i zakazuje upoznavanje sa Teodorom',()=>'prof:t',()=>!!firstMeet()],
+ ['t','prihvata upoznavanje',()=>'home',()=>firstMeet()&&firstMeet().status!=='pending'],
+ ['j','posle upoznavanja beleži: „Dogovorile smo se“',()=>'prof:t',()=>firstMeet()&&!!firstMeet().outcome],
+ ['j','bira slobodan termin u Teodorinom kalendaru i šalje zahtev za čuvanje',()=>'prof:t',()=>!!firstBk()],
+ ['t','prihvata čuvanje — termin joj se odmah vidi kao zauzet',()=>'bk:'+firstBk().id,()=>firstBk()&&firstBk().status!=='pending'],
+ ['t','„Stigla sam“ → dnevnik → „Završi čuvanje“',()=>'bk:'+firstBk().id,()=>firstBk()&&['done','cancelled','declined'].includes(firstBk().status)],
+ ['j','ocenjuje Teodoru — ocena je dozvoljena jer su imale dogovor i čuvanje',()=>'bk:'+firstBk().id,()=>firstBk()&&(firstBk().status!=='done'||S.rt.some(r=>r.b===firstBk().id&&r.from==='j'))],
+ ['t','menja kalendar (npr. zatvori neko veče) — porodice to vide odmah','cal',()=>!!S.flags.calT],
+ ['a','proverava Saru i odobrava je','home',()=>U('s').ver.id==='ok'&&U('s').ver.meet==='ok']];
+const stepNow=()=>STEPS.findIndex(s=>!s[3]());const tgt=i=>{const x=STEPS[i][2];return typeof x==='function'?x():x};
+const who=id=>({j:'nalog Porodica',t:'nalog Dadilja',a:'nalog Admin'})[id];
+
+function badges(id){const u=U(id);
+ if(id==='j')return S.meets.filter(m=>m.parent==='j'&&m.status==='accepted'&&!m.outcome).length+S.bk.filter(b=>b.parent==='j'&&(b.status==='in_progress'||(b.status==='done'&&!S.rt.some(r=>r.b===b.id&&r.from==='j')))).length;
+ if(id==='a')return Object.values(S.users).reduce((a,x)=>a+(x.ver?Object.values(x.ver).filter(v=>v==='pending').length:0),0)+S.rep.filter(r=>r.status==='open').length;
+ return S.meets.filter(m=>m.sitter===id&&m.status==='pending').length+S.bk.filter(b=>b.sitter===id&&(b.status==='pending'||(b.status==='done'&&!S.rt.some(r=>r.b===b.id&&r.from===id)))).length;}
+
+function render(){if(!S){document.getElementById('app').innerHTML='<p class="m" style="padding-top:20px">Učitavam…</p>';return}if(!L.me){document.getElementById('app').innerHTML=vLogin();document.getElementById('nav').innerHTML='';save();return}const id=L.me,u=U(id),v=L.view[id]||'home';let h='';
+ const nb=badges(id);
+ const si=stepNow();
+ const own=si>=0?STEPS[si][0]:null;const g=L.intro?'':si<0?`<div class="guide"><span class="n">Gotovo</span><span class="s">Ceo scenario je prođen. Admin može da vrati test na početak.</span></div>`:own!==L.me?`<div class="guide"><span class="n">${si+1}/${STEPS.length}</span><span style="flex:1" class="s"><strong>Čeka se ${who(own)}:</strong> ${STEPS[si][1]}</span></div>`:`<div class="guide"><span class="n">${si+1}/${STEPS.length}</span><span style="flex:1" class="s"><strong>Tvoj red:</strong> ${STEPS[si][1]}</span>${L.view[L.me]===tgt(si)?'':'<button class="btn lt sm" data-act="guide">Vodi me</button>'}</div>`;
+ h+=`<div class="top"><div class="row sb"><span class="brand">${LOGO(30)}dadica</span><div class="row" style="gap:6px"><button class="btn o sm" style="min-height:36px;font-size:12px" data-act="help">${ic('help',15)}Kako radi</button><button class="btn o sm" style="min-height:36px;font-size:12px" data-act="logout">Odjava</button></div></div><div class="row" style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 10px 6px 6px">${face(id,34)}<div class="g"><strong class="s">${esc(ACCOUNTS.find(a=>a.id===id).label)} · ${esc(u.name)}</strong><div class="s m" style="font-size:11.5px">${REMOTE?(syncErr?esc(syncErr):'Zajednički podaci · osvežava se na 4 s'):'Podaci samo na ovom uređaju'}</div></div>${nb?`<span class="pill wait">${nb} novo</span>`:''}</div>${g}</div>`;
+ if(L.intro)h+=vIntro();
+ else if(v.startsWith('prof:'))h+=vProf(v.slice(5));
+ else if(v.startsWith('bk:'))h+=vBk(S.bk.find(b=>b.id===+v.slice(3)));
+ else if(v.startsWith('report:'))h+=vReport(v.slice(7));
+ else if(u.role==='p')h+=v==='list'?vList():v==='sitters'?vSitters():vPHome();
+ else if(u.role==='a')h+=v==='reports'?vReports():vQueue();
+ else h+=v==='cal'?vCal():v==='prof'?vMyProf():v==='list'?vList():vSHome();
+ document.getElementById('app').innerHTML=h;
+ const tabs=L.intro?[]:u.role==='p'?[['home','Početna','home'],['sitters','Dadilje','users'],['list','Čuvanja','list']]:u.role==='a'?[['home','Provere','shield'],['reports','Prijave','flag']]:[['home','Početna','home'],['cal','Kalendar','cal'],['prof','Moj profil','user']];
+ document.getElementById('nav').innerHTML=tabs.length?'<div>'+tabs.map(([k,n,i])=>`<button class="${v===k?'on':''}" data-act="go" data-v="${k}">${ic(i,22)}${n}</button>`).join('')+'</div>':'';
+ save();}
+
+function vIntro(){return`<div class="hero"><div class="row">${LOGO(52)}<h1>Kako radi Dadica</h1></div><p>Mreža u kojoj se roditelji i proverene dadilje sami nalaze. Ti ne zapošljavaš dadilje, nego paziš da svako bude proveren i da pravila važe za sve.</p></div>
+ <div class="card"><h2>Put od prvog klika do ocene</h2>${[['users','Porodica pregleda dadilje','Slika, godine, čime se bavi, iskustvo, cena i kalendar slobodnih termina koji se ažurira uživo.'],['talk','Zakazuje upoznavanje','Besplatno, 30 min, uživo ili video. Dadilja prihvata ili predlaže drugi termin.'],['hand','Dogovor ili ne','Posle upoznavanja porodica beleži da li su se dogovorile. Bez dogovora nema ni ocene, pa niko ne dobija nepravednu ocenu.'],['cal','Čuvanje u slobodnom terminu','Porodica bira slobodno polje u kalendaru. Kad dadilja prihvati, termin postaje zauzet za sve ostale.'],['star','Ocena u oba smera','Posle čuvanja porodica ocenjuje dadilju, a dadilja porodicu. Ocene se vide kad obe strane ocene.']].map(([i,t,d],n)=>`<div class="step"><span class="k">${n+1}</span><div><strong>${t}</strong><p class="s m">${d}</p></div></div>`).join('')}</div>
+ <div class="card"><h2>Ko šta vidi</h2><p class="s">Pre dogovora porodica vidi profil, ocene i kalendar, ali ne i telefon dadilje. Dadilja pre prihvatanja vidi ocenu porodice, uzrast dece, ko je u kući i da li ima kamera, ali ne i adresu. Adresa, telefoni, alergije i rutina dece otvaraju se tek posle prihvatanja.</p></div>
+ <div class="card peach"><h3>Kako se testira</h3><p class="s">Otvori sajt na tri telefona i prijavi se na svakom drugim nalogom: porodica, dadilja i admin. Traka ispod zaglavlja kaže čiji je red. Kad je tvoj red, „Vodi me“ te odvede na pravo mesto. Ceo scenario ima ${STEPS.length} koraka.</p></div>
+ <button class="btn" data-act="start">Počni test</button><p class="s m" style="text-align:center">Imena, slike, ocene i cene su izmišljeni primeri.</p>`;}
+function vLogin(){return`<div style="padding-top:28px;display:flex;flex-direction:column;gap:16px"><div class="row">${LOGO(56)}<h1 style="font-size:36px">dadica</h1></div><p class="m">Test verzija. Prijavi se jednim od tri test naloga.</p>
+ <form class="card" id="lf"><label class="f">Email<input name="e" type="email" autocomplete="username" required></label><label class="f">Lozinka<input name="p" type="password" autocomplete="current-password" required></label>${L.err?`<div class="alert">${esc(L.err)}</div>`:''}<button class="btn">Prijavi se</button></form>
+ <div class="card"><h3>Test nalozi</h3>${ACCOUNTS.map((a,i)=>`<button class="card" style="box-shadow:none;padding:12px" data-act="fill" data-v="${i}"><div class="row">${face(a.id,40)}<div class="g"><strong>${a.label}</strong> <span class="s m">· ${esc(a.sub)}</span><div class="s m">${a.email} · ${a.pass}</div></div><span class="s" style="color:var(--pri);font-weight:600">Popuni</span></div></button>`).join('')}<span class="s m">Ovo nisu pravi korisnici ni prave lozinke. Prijava ovde služi samo da svaki telefon bude u svojoj ulozi. Ne unosi prave podatke.</span></div>
+ <p class="s m">${REMOTE?'Podaci su zajednički: šta uradiš na jednom telefonu, za par sekundi se vidi na drugom.':'Podaci se čuvaju samo na ovom uređaju: na istom telefonu se odjaviš i prijaviš drugim nalogom. Za test na više telefona vidi README.'}</p></div>`;}
+
+const back=(to='home')=>`<button class="btn o sm" data-act="go" data-v="${to}" aria-label="Nazad" style="width:44px;padding:0">${ic('back')}</button>`;
+const stars=v=>`<span style="color:#F2A900">${'★'.repeat(Math.round(v))}</span>`;
+const verTags=id=>{const u=U(id);return VER.filter(([k])=>u.ver[k]==='ok').map(([k,t])=>`<span class="tag ok">${ic('check',12)} ${t.split(' ')[0]==='Kurs'?'Prva pomoć':t.split(' ')[0]}</span>`).join('')};
+const ST={pending:['Čeka odgovor','wait'],accepted:['Potvrđeno','ok'],declined:['Odbijeno','off'],cancelled:['Otkazano','off'],in_progress:['U toku','ok'],done:['Završeno','ok']};
+function bkCard(b){const s=ST[b.status],me=U(L.me);return`<button class="card" data-act="go" data-v="bk:${b.id}"><div class="row">${face(me.role==='p'?b.sitter:'j',44)}<div class="g"><strong>${fday(b.date)}, ${bl(b.block)[1].toLowerCase()} ${bl(b.block)[2]}</strong><div class="s m">${me.role==='p'?esc(U(b.sitter).name):'Porodica '+(['accepted','in_progress','done'].includes(b.status)?'Stojanović':'Jelena S.')}</div></div><span class="pill ${s[1]}">${s[0]}</span></div></button>`}
+function meetCard(m,me){const st=m.outcome?(m.outcome==='deal'?['Dogovoreno','ok']:['Bez dogovora','off']):m.status==='pending'?['Čeka odgovor','wait']:m.status==='accepted'?['Upoznavanje zakazano','ok']:['Odbijeno','off'];
+ const other=me==='j'?m.sitter:'j';return`<div class="card"><div class="row">${face(other,44)}<div class="g"><strong>Upoznavanje · ${fday(m.date)} u ${bl(m.block)[4]}</strong><div class="s m">${me==='j'?esc(U(m.sitter).name):'Jelena S. · 2 deteta (4 i 1 god.) · porodica '+score('j').avg+' ★'} · ${m.mode}</div></div><span class="pill ${st[1]}">${st[0]}</span></div>
+ ${me!=='j'&&m.status==='pending'?`<span class="s m">U kući: ${esc(U('j').home)}</span><div class="btns"><button class="btn o" data-act="mdecline" data-v="${m.id}">Ne mogu</button><button class="btn" data-act="maccept" data-v="${m.id}">Prihvati</button></div>`:''}
+ ${me==='j'&&m.status==='accepted'&&!m.outcome?`<span class="s">Kako je prošlo upoznavanje?</span><div class="btns"><button class="btn o" data-act="mout" data-v="${m.id}:nodeal">Nije za nas</button><button class="btn" data-act="mout" data-v="${m.id}:deal">Dogovorile smo se</button></div>`:''}</div>`}
+
+// ---------- roditelj ----------
+function vPHome(){const meets=S.meets.filter(m=>m.parent==='j'&&!(m.outcome==='nodeal')),bks=S.bk.filter(b=>b.parent==='j'&&['pending','accepted','in_progress'].includes(b.status));
+ const rate=S.bk.filter(b=>b.parent==='j'&&b.status==='done'&&!S.rt.some(r=>r.b===b.id&&r.from==='j'));
+ const mine=Object.keys(S.users).filter(k=>deal('j',k));
+ return`<div><span class="s m">Roditelj</span><h1>Zdravo, Jelena</h1></div>
+ <button class="btn" data-act="go" data-v="sitters">${ic('users')}Pronađi dadilju</button>
+ ${rate.map(b=>`<button class="card peach" data-act="go" data-v="bk:${b.id}"><div class="row sb"><span>Oceni ${esc(first(U(b.sitter).name))}</span>${ic('star',18)}</div></button>`).join('')}
+ ${bks.length?'<h2>Čuvanja</h2>'+bks.map(bkCard).join(''):''}
+ <h2>Upoznavanja</h2>${meets.length?meets.map(m=>meetCard(m,'j')).join(''):'<div class="empty">Još nisi zakazala upoznavanje. Otvori profil dadilje i izaberi termin.</div>'}
+ <h2>Moje dadilje</h2>${mine.length?mine.map(k=>`<button class="card" data-act="go" data-v="prof:${k}"><div class="row">${face(k,48)}<div class="g"><strong>${esc(U(k).name)}</strong><div class="s m">Dogovoreno · sledeće slobodno: ${nextFree(k)}</div></div></div></button>`).join(''):'<div class="empty">Dadilje sa kojima postigneš dogovor pojaviće se ovde.</div>'}`;}
+
+function vSitters(){const f=L.filter||(L.filter={day:'',block:''});
+ const list=Object.keys(S.users).filter(k=>U(k).role==='s'&&canWork(k)&&!S.blocked.includes(k)).filter(k=>!f.day||BL.some(([b])=>(!f.block||b===f.block)&&slot(k,f.day,b)==='free')).sort((a,b)=>deal('j',b)-deal('j',a)||U(a).km-U(b).km);
+ const hidden=Object.keys(S.users).filter(k=>U(k).role==='s'&&!canWork(k)).length;
+ return`<h1>Dadilje u blizini</h1>
+ <div class="card"><div class="two" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><label class="f">Dan<select data-f="day"><option value="">Bilo koji</option>${DAYS.map(d=>`<option value="${d}" ${d===f.day?'selected':''}>${fday(d)}</option>`).join('')}</select></label>
+ <label class="f">Deo dana<select data-f="block"><option value="">Bilo kad</option>${BL.map(([k,n,t])=>`<option value="${k}" ${k===f.block?'selected':''}>${n} ${t}</option>`).join('')}</select></label></div></div>
+ ${list.map(k=>{const u=U(k),sc=score(k);return`<button class="card" data-act="go" data-v="prof:${k}"><div class="row" style="align-items:flex-start">${face(k,76)}<div class="g"><div class="row sb" style="align-items:flex-start"><strong style="font-size:16px">${esc(first(u.name))}, ${u.age}</strong><span class="price">${u.price}<small>din/sat</small></span></div>
+ <div class="s m">${esc(u.job)}</div><div class="s">${sc.avg?stars(1)+' '+sc.avg+' ('+sc.n+')':'Nova'} · ${u.exp} god. iskustva · ${String(u.km).replace('.',',')} km</div></div></div>
+ <div class="tags">${deal('j',k)?'<span class="tag p">Tvoja dadilja</span>':''}<span class="tag ok">Slobodna: ${nextFree(k)}</span><span class="tag">${sc.lvl}/5 provera</span></div></button>`}).join('')||'<div class="empty">Niko nije slobodan u tom terminu.</div>'}
+ ${hidden?`<div class="card mint"><span class="s">${hidden} dadilja čeka proveru identiteta i razgovor, pa se još ne prikazuje.</span></div>`:''}`;}
+
+function calGrid(k,mode){const pick=L.pick;
+ return`<div class="cal"><span></span>${BL.map(([,n,t])=>`<span class="hd">${n}<br>${t}</span>`).join('')}${DAYS.map(d=>`<span class="dl">${fday(d)}</span>${BL.map(([b,n])=>{const st=slot(k,d,b),mine=S.bk.some(x=>x.sitter===k&&x.parent==='j'&&x.date===d&&x.block===b&&['accepted','in_progress','pending'].includes(x.status));
+  const lab=mine&&L.me==='j'?'Tvoje':st==='free'?'Slobodna':st==='busy'?'Zauzeta':'—';const cls=mine&&L.me==='j'?'mine':st;const sel=pick&&pick.d===d&&pick.b===b?' sel':'';
+  if(mode==='pick'&&st==='free')return`<button class="slot free${sel}" data-act="pick" data-v="${d}|${b}" aria-label="${fday(d)} ${n}: slobodna">${sel?'Izabrano':lab}</button>`;
+  if(mode==='edit'&&st!=='busy')return`<button class="slot ${st}" data-act="tog" data-v="${d}|${b}" aria-pressed="${st==='free'}" aria-label="${fday(d)} ${n}">${st==='free'?'Slobodna':'Ne radim'}</button>`;
+  return`<span class="slot ${cls}">${lab}</span>`}).join('')}`).join('')}</div>
+ <div class="legend"><span><i style="background:var(--mint-s)"></i>slobodna</span><span><i style="background:var(--red-s)"></i>zauzeta</span><span><i style="background:var(--line)"></i>ne radi</span></div>`;}
+
+function vProf(k){const u=U(k),sc=score(k),isJ=L.me==='j',m=rel('j',k),dl=deal('j',k),pk=L.pick;
+ let act='';
+ if(isJ&&canWork(k)){
+  if(!m||m.outcome==='nodeal'||m.status==='declined')act=`<div class="card peach"><h3>Zakaži upoznavanje</h3><span class="s">Besplatno, 30 minuta. Izaberi slobodno polje u kalendaru iznad.</span><div class="row">${['uživo','video'].map(x=>`<button class="chip ${L.meetMode===x?'on':''}" data-act="mmode" data-v="${x}">${x==='uživo'?'Uživo kod nas':'Video poziv'}</button>`).join('')}</div><button class="btn" data-act="meet" data-v="${k}" ${pk?'':'disabled'}>${pk?'Zakaži za '+fday(pk.d)+' u '+bl(pk.b)[4]:'Prvo izaberi termin'}</button></div>`;
+  else if(!dl)act=meetCard(m,'j');
+  else act=`<div class="card peach"><h3>Zakaži čuvanje</h3><span class="s">Dogovorile ste se. Izaberi slobodno polje u kalendaru.</span><button class="btn" data-act="book" data-v="${k}" ${pk?'':'disabled'}>${pk?'Pošalji zahtev: '+fday(pk.d)+', '+bl(pk.b)[1].toLowerCase()+' · ≈ '+din(u.price*bl(pk.b)[3]):'Prvo izaberi termin'}</button></div>`;}
+ return`<div class="row">${back(isJ?'sitters':L.me==='a'?'home':'prof')}<span class="s m">Profil dadilje</span></div>
+ <div class="card" style="align-items:center;text-align:center">${face(k,120)}<h1 style="font-size:26px">${esc(u.name)}, ${u.age}</h1><span class="m">${esc(u.job)}</span><div class="tags" style="justify-content:center">${dl?'<span class="tag p">Tvoja dadilja</span>':''}${verTags(k)}</div>
+ <div class="facts" style="width:100%"><div class="fact"><b>${sc.avg||'—'}</b><span>${sc.n} ocena</span></div><div class="fact"><b>${u.exp} god.</b><span>iskustva</span></div><div class="fact"><b>${u.price}</b><span>din/sat</span></div></div></div>
+ ${u.susp?'<div class="card warn"><strong>Nalog je privremeno suspendovan</strong></div>':''}
+ <div class="card"><h3>O meni</h3><p class="s">${esc(u.about)}</p><div class="tags"><span class="tag">Čuva: ${esc(u.kidsAge)}</span><span class="tag">${sc.done} čuvanja</span><span class="tag">${sc.repeat} porodica ponovo</span><span class="tag">${String(u.km).replace('.',',')} km od tebe</span></div></div>
+ <div class="card"><div class="row sb"><h3>Kad je slobodna</h3><span class="s m">ažurira se uživo</span></div>${calGrid(k,isJ&&canWork(k)&&(!m||m.outcome==='nodeal'||m.status==='declined'||dl)?'pick':'view')}</div>
+ ${act}
+ <div class="card"><h3>Šta je provereno</h3>${VER.map(([key,t,d,i])=>{const st=u.ver[key]||'none',c={ok:['ok','Da'],pending:['wait','Na proveri'],none:['off','Ne'],rejected:['bad','Odbijeno']}[st];return`<div class="vi"><span class="ic ${c[0]}">${ic(i,17)}</span><div class="g"><strong class="s">${t}</strong><div class="s m">${d}</div></div><span class="pill ${c[0]}">${c[1]}</span></div>`}).join('')}</div>
+ <h2>Utisci porodica</h2>${sc.rs.map(r=>`<div class="card"><div class="row sb"><strong>${esc(first(U(r.from).name))}</strong>${stars(r.v)}</div>${r.tags.length?`<div class="tags">${r.tags.map(t=>`<span class="tag ok">${esc(t)}</span>`).join('')}</div>`:''}${r.c?`<p class="s">${esc(r.c)}</p>`:''}</div>`).join('')}
+ ${u.base.n?`<div class="card"><span class="s m">+ ${u.base.n} ranijih ocena (primer). Ocenjivati mogu samo porodice koje su postigle dogovor i imale čuvanje.</span></div>`:sc.rs.length?'':'<div class="empty">Još nema utisaka.</div>'}
+ ${isJ?`<div class="btns"><button class="btn d" data-act="go" data-v="report:${k}">${ic('flag',16)}Prijavi</button><button class="btn o" data-act="block" data-v="${k}">Blokiraj</button></div>`:''}`;}
+
+function vList(){const me=L.me,l=S.bk.filter(b=>b.parent===me||b.sitter===me).slice().reverse();return`<h1>Čuvanja</h1>${l.length?l.map(bkCard).join(''):'<div class="empty">Još ništa.</div>'}`;}
+
+// ---------- dadilja ----------
+function vSHome(){const id=L.me,u=U(id),sc=score(id);
+ if(!canWork(id)&&!u.susp)return`<div class="row">${face(id,64)}<div><span class="s m">Dadilja</span><h1>Zdravo, ${esc(first(u.name))}</h1></div></div>
+  <div class="card warn"><h3>Još te niko ne vidi</h3><span class="s">Dok tim ne proveri identitet i ne obavi kratak razgovor sa tobom, ne prikazuješ se porodicama. Tako niko ne može da otvori lažan profil.</span></div>
+  <button class="btn" data-act="go" data-v="prof">Dovrši profil i proveru</button>`;
+ const meets=S.meets.filter(m=>m.sitter===id&&!m.outcome&&m.status!=='declined'),pend=S.bk.filter(b=>b.sitter===id&&b.status==='pending'),mine=S.bk.filter(b=>b.sitter===id&&['accepted','in_progress'].includes(b.status));
+ const rate=S.bk.filter(b=>b.sitter===id&&b.status==='done'&&!S.rt.some(r=>r.b===b.id&&r.from===id));const earn=S.bk.filter(b=>b.sitter===id&&b.status==='done').reduce((a,b)=>a+b.total,0);
+ return`<div class="row">${face(id,64)}<div class="g"><span class="s m">Dadilja</span><h1>Zdravo, ${esc(first(u.name))}</h1></div><div class="price">${din(earn)}<small>zarada u testu</small></div></div>
+ <div class="card"><div class="row sb"><strong>Tvoj ugled</strong><span>${sc.avg?sc.avg+' ★ ('+sc.n+')':'Bez ocena'}</span></div><div class="tags"><span class="tag">${sc.lvl}/5 provera</span><span class="tag">${sc.done} čuvanja</span></div></div>
+ ${rate.map(b=>`<button class="card peach" data-act="go" data-v="bk:${b.id}"><div class="row sb"><span>Oceni porodicu</span>${ic('star',18)}</div></button>`).join('')}
+ ${meets.length?'<h2>Upoznavanja</h2>'+meets.map(m=>meetCard(m,id)).join(''):''}
+ ${pend.length?'<h2>Zahtevi za čuvanje</h2>'+pend.map(bkCard).join(''):''}
+ <h2>Tvoja čuvanja</h2>${mine.length?mine.map(bkCard).join(''):'<div class="empty">Nema potvrđenih čuvanja.</div>'}
+ <button class="btn o" data-act="go" data-v="cal">${ic('cal',18)}Podesi kad si slobodna</button>`;}
+
+function vCal(){return`<h1>Moj kalendar</h1><p class="s m">Dodirni polje da ga otvoriš ili zatvoriš. Porodice odmah vide promenu. Zauzeta polja (potvrđena čuvanja) ne mogu da se menjaju.</p><div class="card">${calGrid(L.me,'edit')}</div>`;}
+
+function vMyProf(){const id=L.me,u=U(id);const act=k=>['none','rejected'].includes(u.ver[k])&&k!=='phone'?`<button class="btn sm" data-act="send" data-v="${k}">${k==='meet'?'Zakaži':k==='id'?'Pošalji':'Dodaj'}</button>`:'';
+ return`<h1>Moj profil</h1>
+ <div class="card" style="align-items:center;text-align:center">${face(id,110)}<label class="up btn o sm">${ic('camera',16)}Promeni sliku<input type="file" accept="image/png,image/jpeg,image/webp" data-up="1"></label><strong>${esc(u.name)}, ${u.age}</strong><span class="s m">${esc(u.job)} · ${u.exp} god. iskustva · ${u.price} din/sat</span><span class="s m">Pravu fotografiju lica proverava tim, da se poklapa sa ličnom kartom.</span></div>
+ <div class="card"><h2>Provera</h2><span class="s m">Prva tri koraka su obavezna da bi te porodice videle. Dokumenta vidi samo tim i brišu se posle provere.</span>
+ ${VER.map(([k,t,d,i])=>{const st=u.ver[k]||'none',c={ok:['ok','Provereno'],pending:['wait','Na proveri'],none:['off','Nije poslato'],rejected:['bad','Odbijeno']}[st];return`<div class="vi"><span class="ic ${c[0]}">${ic(i,17)}</span><div class="g"><strong class="s">${t}${['phone','id','meet'].includes(k)?' *':''}</strong><div class="s m">${d}</div></div>${act(k)||`<span class="pill ${c[0]}">${c[1]}</span>`}</div>`}).join('')}</div>
+ <button class="btn o" data-act="go" data-v="prof:${id}">Kako me vide porodice</button>`;}
+
+// ---------- čuvanje ----------
+function vBk(b){if(!b)return'<div class="empty">Nije pronađeno.</div>';const me=L.me,isP=b.parent===me,isS=b.sitter===me;if(!isP&&!isS)return'<div class="empty">Nije dostupno.</div>';
+ const conf=['accepted','in_progress'].includes(b.status),seeAll=conf||b.status==='done',st=ST[b.status],p=U('j'),B=bl(b.block),tAt=m=>{const x=+B[4].slice(0,2)*60+m;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+ let h=`<div class="row">${back()}<div class="g"><h1 style="font-size:23px">${fday(b.date)}, ${B[1].toLowerCase()}</h1><span class="pill ${st[1]}">${st[0]}</span> <span class="s m">${B[2]} h</span></div></div>`;
+ h+=`<div class="card"><div class="row">${face(isP?b.sitter:'j',52)}<div class="g"><strong>${isP?esc(U(b.sitter).name):'Porodica '+(seeAll?'Stojanović':'Jelena S.')}</strong><div class="s m">${b.price} din/sat · ≈ ${din(b.price*B[3])}</div></div></div>${seeAll?`<span class="s">${ic('phone',14)} ${esc(isP?U(b.sitter).phone:p.phone)}${isS?' · '+esc(p.addr):''}</span>`:`<span class="s m">${isS?'U kući: '+esc(p.home)+'. Adresa i telefon se vide kad prihvatiš.':'Telefon se vidi kad dadilja prihvati.'}</span>`}</div>`;
+ if(b.status==='in_progress')h+=`<div class="card plum"><span class="s">Čuvanje u toku od ${tAt(0)} · dolazak potvrđen na adresi</span><span class="big">${Math.floor(b.el/60)} h ${b.el%60} min</span></div>`;
+ if(b.status==='done')h+=`<div class="card"><div class="row sb s"><span class="m">Trajanje (po 15 min)</span><strong>${Math.floor(b.mins/60)} h ${b.mins%60} min</strong></div><div class="row sb"><strong>Ukupno</strong><span class="big" style="font-size:28px">${din(b.total)}</span></div><span class="s m">Plaća se direktno dadilji.</span></div>`;
+ if(isP||(isS&&seeAll))h+=`<div class="card ${isS&&conf?'plum':''}"><h3>Primopredaja</h3>${p.kids.map(k=>(k.al?`<div class="alert">${ic('alert',18)}<span><strong>${esc(k.n)}:</strong> alergija — ${esc(k.al)}</span></div>`:'')+`<span class="s"><strong>${esc(k.n)} (${esc(k.a)}):</strong> ${esc(k.r)}</span>`).join('')}${isP&&!seeAll?'<span class="s m">Dadilja ovo vidi tek kad prihvati.</span>':''}</div>`;
+ else h+=`<div class="card"><h3>Deca</h3><div class="tags">${p.kids.map(k=>`<span class="tag">${esc(k.a)}</span>`).join('')}</div><span class="s m">Imena, alergije i rutina stižu kad prihvatiš.</span></div>`;
+ if(isS&&b.status==='pending')h+=`<div class="btns"><button class="btn o" data-act="decline" data-v="${b.id}">Odbij</button><button class="btn" data-act="accept" data-v="${b.id}">Prihvati</button></div>`;
+ if(isS&&b.status==='accepted')h+=`<button class="btn" data-act="cin" data-v="${b.id}">${ic('pin')}Stigla sam</button>`;
+ if(isS&&b.status==='in_progress')h+=`<div class="card"><h3>Upiši u dnevnik</h3><div class="quick">${Object.entries(LOGS).map(([k,l])=>`<button class="chip" data-act="log" data-v="${b.id}" data-k="${k}">${l}</button>`).join('')}</div></div><button class="btn o" data-act="skip" data-v="${b.id}">Test: premotaj 1 sat</button><button class="btn k" data-act="cout" data-v="${b.id}">Završi čuvanje</button>`;
+ if(b.status==='done'){const mine=S.rt.find(r=>r.b===b.id&&r.from===me),oth=S.rt.find(r=>r.b===b.id&&r.from!==me),opts=isP?['Tačna','Deca je vole','Slala ažuriranja','Sredila za sobom']:['Platili na vreme','Jasna uputstva','Poštovali dogovor','Prijatni'];
+  h+=mine?`<div class="card"><strong>Tvoja ocena: ${stars(mine.v)}</strong><span class="s ${oth?'':'m'}">${oth?(isP?'Teodora':'Porodica')+' je ocenila tebe: '+stars(oth.v):'Ocene se otkrivaju kad oceni i druga strana (ili posle 7 dana).'}</span></div>`:
+  `<div class="card"><h3>${isP?'Kako je prošlo čuvanje?':'Kakva je bila porodica?'}</h3><div class="stars">${[1,2,3,4,5].map(i=>`<button data-act="star" data-v="${i}" class="${i<=L.star?'on':''}" aria-label="${i} od 5">${ic('star',34)}</button>`).join('')}</div><div class="tags">${opts.map(t=>`<button class="chip ${L.tags.includes(t)?'on':''}" data-act="tag" data-v="${t}">${t}</button>`).join('')}</div><input id="rc" maxlength="200" placeholder="Utisak (opciono)" aria-label="Utisak"><button class="btn" data-act="rate" data-v="${b.id}">Pošalji ocenu</button></div>`;}
+ if(b.logs.length)h+=`<h2>Dnevnik</h2>${b.logs.map(l=>`<div class="tl-i"><span class="tl-d">${tAt(l.m)}</span><strong style="align-self:center">${esc(l.k)}</strong></div>`).join('')}`;
+ if((isP&&['pending','accepted'].includes(b.status))||(isS&&b.status==='accepted'))h+=`<button class="btn d" data-act="cancel" data-v="${b.id}">Otkaži čuvanje</button>`;
+ h+=`<button class="btn o sm" style="align-self:center" data-act="go" data-v="report:${isP?b.sitter:'j'}">${ic('flag',15)}Prijavi problem</button>`;return h;}
+
+// ---------- prijave i admin ----------
+const REASONS=['Nije došla / kasnila bez javljanja','Neprimereno ponašanje','Lažan profil ili podaci','Bezbednost deteta','Nasilje ili pretnje prema dadilji','Problem sa plaćanjem'];
+function vReport(k){const q=L.rd||(L.rd={r:REASONS[0]});return`<div class="row">${back(U(k).role==='p'?'home':'prof:'+k)}<h1>Prijavi problem</h1></div><div class="card"><span class="s">Prijava ide timu Dadice, ne osobi koju prijavljuješ. Lažne prijave se takođe beleže.</span><label class="f">Šta se desilo<select data-r="1">${REASONS.map(r=>`<option ${r===q.r?'selected':''}>${r}</option>`).join('')}</select></label>
+ ${['Bezbednost deteta','Nasilje ili pretnje prema dadilji'].includes(q.r)?`<div class="alert">${ic('alert',18)}<span>Ako je neko u opasnosti <strong>sada</strong>, prvo pozovi policiju 192 ili hitnu 194. Nalog se odmah privremeno sklanja dok tim ne proveri.</span></div>`:''}<button class="btn" data-act="report" data-v="${k}">Pošalji prijavu</button></div>`;}
+function vQueue(){const it=[];for(const[k,u]of Object.entries(S.users))if(u.ver)for(const[v,st]of Object.entries(u.ver))if(st==='pending')it.push([k,v]);
+ return`<div class="row sb"><div><span class="s m">Admin</span><h1>Provere</h1></div><button class="btn d sm" data-act="reset">Vrati test</button></div><div class="card mint"><span class="s">Ti ne zapošljavaš dadilje. Proveravaš da su ljudi oni za koje se predstavljaju i rešavaš prijave.</span></div>
+ ${it.length?it.map(([k,v])=>{const d=VER.find(x=>x[0]===v);return`<div class="card"><div class="row">${face(k,52)}<div class="g"><strong>${esc(U(k).name)}, ${U(k).age}</strong><div class="s m">${d[1]}</div></div></div><div class="card peach" style="padding:12px"><span class="s">${v==='id'?'Proveri: lice na slici profila je ista osoba kao na LK i selfiju, ime se poklapa, starija od 18.':v==='meet'?'Obavi video razgovor po spisku pitanja, pa potvrdi.':v==='refs'?'Pozovi oba kontakta i potvrdi da je čuvala decu.':'Pogledaj sertifikat i upiši datum.'}</span></div><div class="btns"><button class="btn d" data-act="vrej" data-v="${k}:${v}">Odbij</button><button class="btn" data-act="vok" data-v="${k}:${v}">Odobri</button></div></div>`}).join(''):`<div class="empty">Nema ničeg za proveru.${U('s').ver.id==='none'?' Sara još nije poslala dokumenta.':''}</div>`}`;}
+function vReports(){return`<h1>Prijave</h1>${S.rep.length?S.rep.slice().reverse().map(r=>`<div class="card"><div class="row sb"><strong>${esc(U(r.about).name)}</strong><span class="pill ${r.st==='open'?'bad':'off'}">${r.st==='open'?'Otvorena':r.st==='sus'?'Suspendovan':'Rešena'}</span></div><span class="s">${esc(r.r)} — prijavila ${esc(first(U(r.from).name))}</span>${r.st==='open'?`<div class="btns"><button class="btn o sm" data-act="rdis" data-v="${r.id}">Odbaci</button><button class="btn sm" data-act="rsus" data-v="${r.id}">Suspenduj</button></div>`:''}</div>`).join(''):'<div class="empty">Nema prijava.</div>'}`;}
+
+// ---------- akcije ----------
+const Bk=v=>S.bk.find(x=>x.id===+v),Mt=v=>S.meets.find(x=>x.id===+v);
+function go(v){L.view[L.me]=v;if(!v.startsWith('prof:'))L.pick=null;render();scrollTo(0,0)}
+const A={
+ logout:()=>{L.me=null;L.pick=null;save();render();scrollTo(0,0)},fill:v=>{const a=ACCOUNTS[+v];document.querySelector('#lf [name=e]').value=a.email;document.querySelector('#lf [name=p]').value=a.pass},go:v=>{if(v.startsWith('prof:'))L.pick=null;go(v)},
+ help:()=>{L.intro=true;render();scrollTo(0,0)},start:()=>{L.intro=false;render();scrollTo(0,0)},
+ guide:()=>{const i=stepNow();if(i<0||STEPS[i][0]!==L.me)return;L.intro=false;go(tgt(i))},
+ reset:()=>{if(L.me!=='a')return;S=seed();toast('Test je vraćen na početak za sve naloge.')},
+ pick:v=>{const[d,b]=v.split('|');L.pick={d,b};render()},mmode:v=>{L.meetMode=v;render()},
+ meet:k=>{const p=INP.pick;if(!p)return;S.meets.push({id:S.nid++,parent:'j',sitter:k,date:p.d,block:p.b,mode:INP.mode,status:'pending',outcome:null});L.pick=null;toast('Zahtev za upoznavanje je poslat '+first(U(k).name)+'.');render()},
+ maccept:v=>{Mt(v).status='accepted';toast('Upoznavanje je zakazano. Jelena dobija obaveštenje.');render()},
+ mdecline:v=>{Mt(v).status='declined';render()},
+ mout:v=>{const[id,o]=v.split(':');Mt(id).outcome=o;toast(o==='deal'?'Super! Sada možeš da zakazuješ čuvanja i kasnije da je oceniš.':'U redu. Bez dogovora nema ni ocene — možeš da tražiš dalje.');render()},
+ book:k=>{const p=INP.pick;if(!p)return;if(slot(k,p.d,p.b)!=='free')return toast('Termin više nije slobodan.');const id=S.nid++;S.bk.push({id,parent:'j',sitter:k,date:p.d,block:p.b,price:U(k).price,status:'pending',logs:[],el:0});L.pick=null;toast('Zahtev za čuvanje je poslat.');render()},
+ accept:v=>{const b=Bk(v);if(slot(b.sitter,b.date,b.block)!=='free')return toast('Taj termin ti više nije slobodan.');b.status='accepted';S.bk.filter(x=>x!==b&&x.sitter===b.sitter&&x.date===b.date&&x.block===b.block&&x.status==='pending').forEach(x=>x.status='declined');toast('Prihvaćeno. Termin je sada zauzet u tvom kalendaru.');render()},
+ decline:v=>{Bk(v).status='declined';render()},
+ cancel:v=>{Bk(v).status='cancelled';toast('Čuvanje je otkazano, termin je opet slobodan.');go('home')},
+ cin:v=>{const b=Bk(v);b.status='in_progress';b.el=0;b.logs.unshift({m:0,k:'Dolazak potvrđen na adresi'});render()},
+ log:(v,el)=>{const b=Bk(v);b.logs.unshift({m:b.el,k:LOGS[el.dataset.k]});toast('Upisano u dnevnik.');render()},
+ skip:v=>{Bk(v).el+=60;render()},
+ cout:v=>{const b=Bk(v);b.mins=Math.max(15,Math.ceil(Math.max(0,b.el-2)/15)*15);b.total=Math.round(b.mins/60*b.price);b.status='done';b.logs.unshift({m:b.el,k:'Odlazak'});toast('Završeno. Obračun: '+din(b.total)+'.');render()},
+ star:v=>{L.star=+v;render()},tag:v=>{L.tags=L.tags.includes(v)?L.tags.filter(x=>x!==v):[...L.tags,v];render()},
+ rate:v=>{const b=Bk(v),to=L.me===b.parent?b.sitter:b.parent;if(L.me===b.parent&&!deal('j',b.sitter))return toast('Ocena je moguća samo posle dogovora.');if(S.rt.some(r=>r.b===b.id&&r.from===L.me))return;S.rt.push({b:b.id,from:L.me,to,v:INP.star,tags:[...INP.tags],c:(INP.rc||'').trim().slice(0,200)});L.star=5;L.tags=[];toast(S.rt.some(r=>r.b===b.id&&r.from===to)?'Obe strane su ocenile — ocene su sada vidljive.':'Hvala! Ocena se otkriva kad oceni i druga strana.');render()},
+ tog:v=>{const[d,b]=v.split('|'),u=U(L.me);u.cal[d][b]=!u.cal[d][b];if(L.me==='t')S.flags.calT=true;render()},
+ send:k=>{U(L.me).ver[k]='pending';toast(k==='meet'?'Razgovor je zakazan.':'Poslato timu na proveru.');render()},
+ vok:v=>{const[k,x]=v.split(':');U(k).ver[x]='ok';toast(first(U(k).name)+': odobreno.'+(canWork(k)?' Sada je vidljiva porodicama.':''));render()},
+ vrej:v=>{const[k,x]=v.split(':');U(k).ver[x]='rejected';render()},
+ block:k=>{S.blocked.push(k);toast('Blokirana. Više ti se neće prikazivati.');go('sitters')},
+ report:k=>{if(!INP.rd)return;const r=INP.rd.r,auto=['Bezbednost deteta','Nasilje ili pretnje prema dadilji'].includes(r);S.rep.push({id:S.rid++,from:L.me,about:k,r,st:'open'});if(auto)U(k).susp=true;L.rd=null;toast(auto?'Prijava je poslata, nalog je odmah sklonjen dok se ne proveri.':'Prijava je poslata timu.');go('home')},
+ rdis:v=>{const r=S.rep.find(x=>x.id===+v);r.st='done';U(r.about).susp=false;render()},
+ rsus:v=>{const r=S.rep.find(x=>x.id===+v);r.st='sus';U(r.about).susp=true;render()}};
+const LOCAL=new Set(['go','help','start','guide','pick','mmode','star','tag','logout','fill']);
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const k=el.dataset.act,f=A[k];if(!f)return;
+ if(LOCAL.has(k)){f(el.dataset.v,el);save();return}
+ if(k==='reset'&&!confirm('Obrisati sve test podatke za sva tri naloga?'))return;
+ INP={rc:(document.getElementById('rc')||{}).value||'',pick:L.pick,rd:L.rd,star:L.star,tags:[...(L.tags||[])],mode:L.meetMode};
+ mutate(()=>f(el.dataset.v,el))});
+document.addEventListener('submit',e=>{if(e.target.id!=='lf')return;e.preventDefault();const fd=new FormData(e.target);const a=ACCOUNTS.find(x=>x.email===String(fd.get('e')).trim().toLowerCase()&&x.pass===fd.get('p'));
+ if(!a){L.err='Pogrešan email ili lozinka.';render();return}L.err='';L.me=a.id;L.intro=true;L.view[a.id]=L.view[a.id]||'home';save();render();scrollTo(0,0)});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.f){L.filter[t.dataset.f]=t.value;save();render()}
+ if(t.dataset.r){L.rd.r=t.value;save();render()}
+ if(t.dataset.up&&t.files&&t.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=240,m=Math.min(im.width,im.height);c.width=c.height=s;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,s,s);const ph=c.toDataURL('image/jpeg',.8);mutate(()=>{U(L.me).photo=ph;toast('Slika je promenjena.')})};im.src=fr.result};fr.readAsDataURL(t.files[0])}});
+async function boot(){if(REMOTE){try{const row=await pull();S=row.data;SV=row.version;ensure()}catch(e){syncErr='Nema veze sa bazom ('+e.message+'), radim lokalno.';localLoad()}}else localLoad();render();if(REMOTE)setInterval(refresh,4000)}
+boot();
+}
+</script>
+</body>
+</html>
