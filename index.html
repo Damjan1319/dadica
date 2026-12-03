@@ -62,7 +62,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,label.up:focus-wit
 .slot.mine{background:var(--pri-s);color:var(--pri);border-color:var(--pri)}
 button.slot{cursor:pointer}button.slot.free:hover{border-color:var(--mint)}.slot.sel{outline:3px solid var(--pri);outline-offset:1px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:4px;vertical-align:-1px}
-select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;min-height:46px;padding:0 12px;width:100%}
+select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;min-height:46px;padding:0 12px;width:100%}
+textarea{padding:10px 12px;resize:vertical;line-height:1.45}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
 .chip{min-height:44px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter;cursor:pointer}
 .chip.on{border-color:var(--pri);background:var(--pri-s);color:var(--pri)}
@@ -179,25 +181,24 @@ function badges(id){const u=U(id);
 function render(){if(!S){document.getElementById('app').innerHTML='<p class="m" style="padding-top:20px">Učitavam…</p>';return}if(!L.me){document.getElementById('app').innerHTML=vLogin();document.getElementById('nav').innerHTML='';save();return}const id=L.me,u=U(id),v=L.view[id]||'home';let h='';
  const nb=badges(id);
  const si=stepNow();
- const own=si>=0?STEPS[si][0]:null;const g=L.intro?'':si<0?`<div class="guide"><span class="n">Gotovo</span><span class="s">Ceo scenario je prođen. Admin može da vrati test na početak.</span></div>`:own!==L.me?`<div class="guide"><span class="n">${si+1}/${STEPS.length}</span><span style="flex:1" class="s"><strong>Čeka se ${who(own)}:</strong> ${STEPS[si][1]}</span></div>`:`<div class="guide"><span class="n">${si+1}/${STEPS.length}</span><span style="flex:1" class="s"><strong>Tvoj red:</strong> ${STEPS[si][1]}</span>${L.view[L.me]===tgt(si)?'':'<button class="btn lt sm" data-act="guide">Vodi me</button>'}</div>`;
+ const g='';
  h+=`<div class="top"><div class="row sb"><span class="brand">${LOGO(30)}dadica</span><div class="row" style="gap:6px"><button class="btn o sm" style="min-height:36px;font-size:12px" data-act="help">${ic('help',15)}Kako radi</button><button class="btn o sm" style="min-height:36px;font-size:12px" data-act="logout">Odjava</button></div></div><div class="row" style="background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 10px 6px 6px">${face(id,34)}<div class="g"><strong class="s">${esc(ACCOUNTS.find(a=>a.id===id).label)} · ${esc(u.name)}</strong><div class="s m" style="font-size:11.5px">${REMOTE?(syncErr?esc(syncErr):'Zajednički podaci · osvežava se na 4 s'):'Podaci samo na ovom uređaju'}</div></div>${nb?`<span class="pill wait">${nb} novo</span>`:''}</div>${g}</div>`;
  if(L.intro)h+=vIntro();
  else if(v.startsWith('prof:'))h+=vProf(v.slice(5));
  else if(v.startsWith('bk:'))h+=vBk(S.bk.find(b=>b.id===+v.slice(3)));
  else if(v.startsWith('report:'))h+=vReport(v.slice(7));
- else if(u.role==='p')h+=v==='list'?vList():v==='sitters'?vSitters():vPHome();
+ else if(u.role==='p')h+=v==='list'?vList():v==='sitters'?vSitters():v==='prof'?vPProf():vPHome();
  else if(u.role==='a')h+=v==='reports'?vReports():vQueue();
  else h+=v==='cal'?vCal():v==='prof'?vMyProf():v==='list'?vList():vSHome();
  document.getElementById('app').innerHTML=h;
- const tabs=L.intro?[]:u.role==='p'?[['home','Početna','home'],['sitters','Dadilje','users'],['list','Čuvanja','list']]:u.role==='a'?[['home','Provere','shield'],['reports','Prijave','flag']]:[['home','Početna','home'],['cal','Kalendar','cal'],['prof','Moj profil','user']];
+ const tabs=L.intro?[]:u.role==='p'?[['home','Početna','home'],['sitters','Dadilje','users'],['list','Čuvanja','list'],['prof','Moj profil','user']]:u.role==='a'?[['home','Provere','shield'],['reports','Prijave','flag']]:[['home','Početna','home'],['cal','Kalendar','cal'],['prof','Moj profil','user']];
  document.getElementById('nav').innerHTML=tabs.length?'<div>'+tabs.map(([k,n,i])=>`<button class="${v===k?'on':''}" data-act="go" data-v="${k}">${ic(i,22)}${n}</button>`).join('')+'</div>':'';
  save();}
 
 function vIntro(){return`<div class="hero"><div class="row">${LOGO(52)}<h1>Kako radi Dadica</h1></div><p>Mreža u kojoj se roditelji i proverene dadilje sami nalaze. Ti ne zapošljavaš dadilje, nego paziš da svako bude proveren i da pravila važe za sve.</p></div>
  <div class="card"><h2>Put od prvog klika do ocene</h2>${[['users','Porodica pregleda dadilje','Slika, godine, čime se bavi, iskustvo, cena i kalendar slobodnih termina koji se ažurira uživo.'],['talk','Zakazuje upoznavanje','Besplatno, 30 min, uživo ili video. Dadilja prihvata ili predlaže drugi termin.'],['hand','Dogovor ili ne','Posle upoznavanja porodica beleži da li su se dogovorile. Bez dogovora nema ni ocene, pa niko ne dobija nepravednu ocenu.'],['cal','Čuvanje u slobodnom terminu','Porodica bira slobodno polje u kalendaru. Kad dadilja prihvati, termin postaje zauzet za sve ostale.'],['star','Ocena u oba smera','Posle čuvanja porodica ocenjuje dadilju, a dadilja porodicu. Ocene se vide kad obe strane ocene.']].map(([i,t,d],n)=>`<div class="step"><span class="k">${n+1}</span><div><strong>${t}</strong><p class="s m">${d}</p></div></div>`).join('')}</div>
  <div class="card"><h2>Ko šta vidi</h2><p class="s">Pre dogovora porodica vidi profil, ocene i kalendar, ali ne i telefon dadilje. Dadilja pre prihvatanja vidi ocenu porodice, uzrast dece, ko je u kući i da li ima kamera, ali ne i adresu. Adresa, telefoni, alergije i rutina dece otvaraju se tek posle prihvatanja.</p></div>
- <div class="card peach"><h3>Kako se testira</h3><p class="s">Otvori sajt na tri telefona i prijavi se na svakom drugim nalogom: porodica, dadilja i admin. Traka ispod zaglavlja kaže čiji je red. Kad je tvoj red, „Vodi me“ te odvede na pravo mesto. Ceo scenario ima ${STEPS.length} koraka.</p></div>
- <button class="btn" data-act="start">Počni test</button><p class="s m" style="text-align:center">Imena, slike, ocene i cene su izmišljeni primeri.</p>`;}
+ <button class="btn" data-act="start">Nastavi</button><p class="s m" style="text-align:center">Test verzija: nalozi i podaci su izmišljeni.</p>`;}
 function vLogin(){return`<div style="padding-top:28px;display:flex;flex-direction:column;gap:16px"><div class="row">${LOGO(56)}<h1 style="font-size:36px">dadica</h1></div><p class="m">Test verzija. Prijavi se jednim od tri test naloga.</p>
  <form class="card" id="lf"><label class="f">Email<input name="e" type="email" autocomplete="username" required></label><label class="f">Lozinka<input name="p" type="password" autocomplete="current-password" required></label>${L.err?`<div class="alert">${esc(L.err)}</div>`:''}<button class="btn">Prijavi se</button></form>
  <div class="card"><h3>Test nalozi</h3>${ACCOUNTS.map((a,i)=>`<button class="card" style="box-shadow:none;padding:12px" data-act="fill" data-v="${i}"><div class="row">${face(a.id,40)}<div class="g"><strong>${a.label}</strong> <span class="s m">· ${esc(a.sub)}</span><div class="s m">${a.email} · ${a.pass}</div></div><span class="s" style="color:var(--pri);font-weight:600">Popuni</span></div></button>`).join('')}<span class="s m">Ovo nisu pravi korisnici ni prave lozinke. Prijava ovde služi samo da svaki telefon bude u svojoj ulozi. Ne unosi prave podatke.</span></div>
@@ -207,9 +208,9 @@ const back=(to='home')=>`<button class="btn o sm" data-act="go" data-v="${to}" a
 const stars=v=>`<span style="color:#F2A900">${'★'.repeat(Math.round(v))}</span>`;
 const verTags=id=>{const u=U(id);return VER.filter(([k])=>u.ver[k]==='ok').map(([k,t])=>`<span class="tag ok">${ic('check',12)} ${t.split(' ')[0]==='Kurs'?'Prva pomoć':t.split(' ')[0]}</span>`).join('')};
 const ST={pending:['Čeka odgovor','wait'],accepted:['Potvrđeno','ok'],declined:['Odbijeno','off'],cancelled:['Otkazano','off'],in_progress:['U toku','ok'],done:['Završeno','ok']};
-function bkCard(b){const s=ST[b.status],me=U(L.me);return`<button class="card" data-act="go" data-v="bk:${b.id}"><div class="row">${face(me.role==='p'?b.sitter:'j',44)}<div class="g"><strong>${fday(b.date)}, ${bl(b.block)[1].toLowerCase()} ${bl(b.block)[2]}</strong><div class="s m">${me.role==='p'?esc(U(b.sitter).name):'Porodica '+(['accepted','in_progress','done'].includes(b.status)?'Stojanović':'Jelena S.')}</div></div><span class="pill ${s[1]}">${s[0]}</span></div></button>`}
+function bkCard(b){const s=ST[b.status],me=U(L.me);return`<button class="card" data-act="go" data-v="bk:${b.id}"><div class="row">${face(me.role==='p'?b.sitter:'j',44)}<div class="g"><strong>${fday(b.date)}, ${bl(b.block)[1].toLowerCase()} ${bl(b.block)[2]}</strong><div class="s m">${me.role==='p'?esc(U(b.sitter).name):(['accepted','in_progress','done'].includes(b.status)?famFull():'Porodica '+famShort())}</div></div><span class="pill ${s[1]}">${s[0]}</span></div></button>`}
 function meetCard(m,me){const st=m.outcome?(m.outcome==='deal'?['Dogovoreno','ok']:['Bez dogovora','off']):m.status==='pending'?['Čeka odgovor','wait']:m.status==='accepted'?['Upoznavanje zakazano','ok']:['Odbijeno','off'];
- const other=me==='j'?m.sitter:'j';return`<div class="card"><div class="row">${face(other,44)}<div class="g"><strong>Upoznavanje · ${fday(m.date)} u ${bl(m.block)[4]}</strong><div class="s m">${me==='j'?esc(U(m.sitter).name):'Jelena S. · 2 deteta (4 i 1 god.) · porodica '+score('j').avg+' ★'} · ${m.mode}</div></div><span class="pill ${st[1]}">${st[0]}</span></div>
+ const other=me==='j'?m.sitter:'j';return`<div class="card"><div class="row">${face(other,44)}<div class="g"><strong>Upoznavanje · ${fday(m.date)} u ${bl(m.block)[4]}</strong><div class="s m">${me==='j'?esc(U(m.sitter).name):famShort()+' · '+kidsSum()+' · porodica '+score('j').avg+' ★'} · ${m.mode}</div></div><span class="pill ${st[1]}">${st[0]}</span></div>
  ${me!=='j'&&m.status==='pending'?`<span class="s m">U kući: ${esc(U('j').home)}</span><div class="btns"><button class="btn o" data-act="mdecline" data-v="${m.id}">Ne mogu</button><button class="btn" data-act="maccept" data-v="${m.id}">Prihvati</button></div>`:''}
  ${me==='j'&&m.status==='accepted'&&!m.outcome?`<span class="s">Kako je prošlo upoznavanje?</span><div class="btns"><button class="btn o" data-act="mout" data-v="${m.id}:nodeal">Nije za nas</button><button class="btn" data-act="mout" data-v="${m.id}:deal">Dogovorile smo se</button></div>`:''}</div>`}
 
@@ -219,6 +220,7 @@ function vPHome(){const meets=S.meets.filter(m=>m.parent==='j'&&!(m.outcome==='n
  const mine=Object.keys(S.users).filter(k=>deal('j',k));
  return`<div><span class="s m">Roditelj</span><h1>Zdravo, Jelena</h1></div>
  <button class="btn" data-act="go" data-v="sitters">${ic('users')}Pronađi dadilju</button>
+ ${U('j').kids.length?'':`<button class="card peach" data-act="go" data-v="prof"><div class="row sb"><span><strong>Dodaj decu</strong><br><span class="s">Uzrast, alergije, lekovi i rutina za primopredaju</span></span>${ic('user',18)}</div></button>`}
  ${rate.map(b=>`<button class="card peach" data-act="go" data-v="bk:${b.id}"><div class="row sb"><span>Oceni ${esc(first(U(b.sitter).name))}</span>${ic('star',18)}</div></button>`).join('')}
  ${bks.length?'<h2>Čuvanja</h2>'+bks.map(bkCard).join(''):''}
  <h2>Upoznavanja</h2>${meets.length?meets.map(m=>meetCard(m,'j')).join(''):'<div class="empty">Još nisi zakazala upoznavanje. Otvori profil dadilje i izaberi termin.</div>'}
@@ -258,7 +260,7 @@ function vProf(k){const u=U(k),sc=score(k),isJ=L.me==='j',m=rel('j',k),dl=deal('
  ${act}
  <div class="card"><h3>Šta je provereno</h3>${VER.map(([key,t,d,i])=>{const st=u.ver[key]||'none',c={ok:['ok','Da'],pending:['wait','Na proveri'],none:['off','Ne'],rejected:['bad','Odbijeno']}[st];return`<div class="vi"><span class="ic ${c[0]}">${ic(i,17)}</span><div class="g"><strong class="s">${t}</strong><div class="s m">${d}</div></div><span class="pill ${c[0]}">${c[1]}</span></div>`}).join('')}</div>
  <h2>Utisci porodica</h2>${sc.rs.map(r=>`<div class="card"><div class="row sb"><strong>${esc(first(U(r.from).name))}</strong>${stars(r.v)}</div>${r.tags.length?`<div class="tags">${r.tags.map(t=>`<span class="tag ok">${esc(t)}</span>`).join('')}</div>`:''}${r.c?`<p class="s">${esc(r.c)}</p>`:''}</div>`).join('')}
- ${u.base.n?`<div class="card"><span class="s m">+ ${u.base.n} ranijih ocena (primer). Ocenjivati mogu samo porodice koje su postigle dogovor i imale čuvanje.</span></div>`:sc.rs.length?'':'<div class="empty">Još nema utisaka.</div>'}
+ ${u.base.n?`<div class="card"><span class="s m">+ ${u.base.n} ranijih ocena. Ocenjivati mogu samo porodice koje su postigle dogovor i imale čuvanje.</span></div>`:sc.rs.length?'':'<div class="empty">Još nema utisaka.</div>'}
  ${isJ?`<div class="btns"><button class="btn d" data-act="go" data-v="report:${k}">${ic('flag',16)}Prijavi</button><button class="btn o" data-act="block" data-v="${k}">Blokiraj</button></div>`:''}`;}
 
 function vList(){const me=L.me,l=S.bk.filter(b=>b.parent===me||b.sitter===me).slice().reverse();return`<h1>Čuvanja</h1>${l.length?l.map(bkCard).join(''):'<div class="empty">Još ništa.</div>'}`;}
@@ -270,7 +272,7 @@ function vSHome(){const id=L.me,u=U(id),sc=score(id);
   <button class="btn" data-act="go" data-v="prof">Dovrši profil i proveru</button>`;
  const meets=S.meets.filter(m=>m.sitter===id&&!m.outcome&&m.status!=='declined'),pend=S.bk.filter(b=>b.sitter===id&&b.status==='pending'),mine=S.bk.filter(b=>b.sitter===id&&['accepted','in_progress'].includes(b.status));
  const rate=S.bk.filter(b=>b.sitter===id&&b.status==='done'&&!S.rt.some(r=>r.b===b.id&&r.from===id));const earn=S.bk.filter(b=>b.sitter===id&&b.status==='done').reduce((a,b)=>a+b.total,0);
- return`<div class="row">${face(id,64)}<div class="g"><span class="s m">Dadilja</span><h1>Zdravo, ${esc(first(u.name))}</h1></div><div class="price">${din(earn)}<small>zarada u testu</small></div></div>
+ return`<div class="row">${face(id,64)}<div class="g"><span class="s m">Dadilja</span><h1>Zdravo, ${esc(first(u.name))}</h1></div><div class="price">${din(earn)}<small>zarada</small></div></div>
  <div class="card"><div class="row sb"><strong>Tvoj ugled</strong><span>${sc.avg?sc.avg+' ★ ('+sc.n+')':'Bez ocena'}</span></div><div class="tags"><span class="tag">${sc.lvl}/5 provera</span><span class="tag">${sc.done} čuvanja</span></div></div>
  ${rate.map(b=>`<button class="card peach" data-act="go" data-v="bk:${b.id}"><div class="row sb"><span>Oceni porodicu</span>${ic('star',18)}</div></button>`).join('')}
  ${meets.length?'<h2>Upoznavanja</h2>'+meets.map(m=>meetCard(m,id)).join(''):''}
@@ -280,29 +282,60 @@ function vSHome(){const id=L.me,u=U(id),sc=score(id);
 
 function vCal(){return`<h1>Moj kalendar</h1><p class="s m">Dodirni polje da ga otvoriš ili zatvoriš. Porodice odmah vide promenu. Zauzeta polja (potvrđena čuvanja) ne mogu da se menjaju.</p><div class="card">${calGrid(L.me,'edit')}</div>`;}
 
+function famFull(){return'Porodica '+(U('j').name.split(' ').slice(1).join(' ')||U('j').name)}
+function famShort(){const p=U('j').name.split(' ');return p[0]+(p[1]?' '+p[1][0]+'.':'')}
+function kidsSum(){const k=U('j').kids;if(!k.length)return'bez upisane dece';return k.length+(k.length===1?' dete':k.length<5?' deteta':' dece')+' ('+k.map(x=>x.a).join(', ')+')'}
+function vPProf(){const u=U('j'),ke=L.kedit,kid=ke==='new'?{n:'',a:'',al:'',lek:'',r:''}:(ke!=null&&u.kids[ke])||null;
+ return`<h1>Moj profil</h1>
+ <div class="card" style="align-items:center;text-align:center">${face('j',96)}<label class="up btn o sm">${ic('camera',16)}Promeni sliku<input type="file" accept="image/png,image/jpeg,image/webp" data-up="1"></label><span class="s m">Dadilje vide tvoju sliku i ocenu pre nego što prihvate upoznavanje.</span></div>
+ <form class="card" id="pf"><h2>Porodica</h2>
+ <label class="f">Ime i prezime roditelja<input name="name" required maxlength="60" value="${esc(u.name)}"></label>
+ <label class="f">Telefon<input name="phone" type="tel" maxlength="30" value="${esc(u.phone)}"></label>
+ <label class="f">Adresa<input name="addr" maxlength="100" value="${esc(u.addr)}"></label>
+ <label class="f">Ko je u kući, ljubimci, kamere<textarea name="home" maxlength="300" rows="3" placeholder="npr. baka je u kući; pas u dvorištu; kamera u dnevnoj sobi">${esc(u.home)}</textarea></label>
+ <span class="s m">Adresu i telefon dadilja vidi tek kad prihvati čuvanje. Ko je u kući, ljubimce i kamere vidi pre toga, da zna u kakvu kuću ulazi.</span>
+ <button class="btn">Sačuvaj</button></form>
+ <div class="card"><div class="row sb"><h2>Deca</h2>${kid?'':'<button class="btn sm" data-act="kadd">+ Dodaj dete</button>'}</div>
+ ${u.kids.length?'':'<div class="empty">Još nema upisane dece. Dodaj prvo dete.</div>'}
+ ${u.kids.map((k,i)=>ke===i?'':`<div class="card" style="box-shadow:none;padding:12px"><div class="row sb"><strong>${esc(k.n)}, ${esc(k.a)}</strong><div class="row" style="gap:6px"><button class="btn o sm" style="min-height:38px" data-act="kedit" data-v="${i}">Izmeni</button><button class="btn d sm" style="min-height:38px" data-act="kdel" data-v="${i}" aria-label="Obriši ${esc(k.n)}">Obriši</button></div></div>${k.al?`<div class="alert">${ic('alert',16)}<span>Alergije: ${esc(k.al)}</span></div>`:''}${k.lek?`<span class="s"><strong>Lekovi:</strong> ${esc(k.lek)}</span>`:''}<span class="s m">${esc(k.r)}</span></div>`).join('')}
+ ${kid?`<form class="card peach" id="kf"><h3>${ke==='new'?'Novo dete':'Izmeni: '+esc(kid.n)}</h3>
+  <div class="g2"><label class="f">Ime<input name="n" required maxlength="30" value="${esc(kid.n)}"></label><label class="f">Uzrast<input name="a" required maxlength="20" value="${esc(kid.a)}" placeholder="npr. 4 god., 8 meseci"></label></div>
+  <label class="f">Alergije i zdravlje<input name="al" maxlength="120" value="${esc(kid.al)}" placeholder="npr. kikiriki, astma — ostavi prazno ako nema"></label>
+  <label class="f">Lekovi koje dadilja sme da da<input name="lek" maxlength="120" value="${esc(kid.lek||'')}" placeholder="npr. sirup za temperaturu 5 ml, samo uz poziv"></label>
+  <label class="f">Rutina i opis<textarea name="r" maxlength="400" rows="4" placeholder="Spavanje, hrana, šta voli, čega se plaši, crtani koji sme…">${esc(kid.r)}</textarea></label>
+  <span class="s m">Ime, alergije, lekove i rutinu dadilja vidi tek kad prihvati čuvanje. Pre toga vidi samo uzrast.</span>
+  <div class="btns"><button type="button" class="btn o" data-act="kcancel">Otkaži</button><button class="btn">Sačuvaj dete</button></div></form>`:''}</div>`;}
 function vMyProf(){const id=L.me,u=U(id);const act=k=>['none','rejected'].includes(u.ver[k])&&k!=='phone'?`<button class="btn sm" data-act="send" data-v="${k}">${k==='meet'?'Zakaži':k==='id'?'Pošalji':'Dodaj'}</button>`:'';
  return`<h1>Moj profil</h1>
  <div class="card" style="align-items:center;text-align:center">${face(id,110)}<label class="up btn o sm">${ic('camera',16)}Promeni sliku<input type="file" accept="image/png,image/jpeg,image/webp" data-up="1"></label><strong>${esc(u.name)}, ${u.age}</strong><span class="s m">${esc(u.job)} · ${u.exp} god. iskustva · ${u.price} din/sat</span><span class="s m">Pravu fotografiju lica proverava tim, da se poklapa sa ličnom kartom.</span></div>
+ <form class="card" id="sf"><h2>Podaci o meni</h2><span class="s m">Ovo porodice vide na tvom profilu. Telefon vide tek kad prihvatiš čuvanje.</span>
+ <label class="f">Ime i prezime<input name="name" required maxlength="60" value="${esc(u.name)}"></label>
+ <div class="g2"><label class="f">Godine<input name="age" type="number" inputmode="numeric" min="18" max="99" required value="${u.age}"></label><label class="f">Godine iskustva<input name="exp" type="number" inputmode="numeric" min="0" max="60" required value="${u.exp}"></label></div>
+ <label class="f">Čime se baviš<input name="job" maxlength="60" required value="${esc(u.job)}" placeholder="npr. studentkinja, vaspitačica, mama dvoje dece"></label>
+ <div class="g2"><label class="f">Cena (din/sat)<input name="price" type="number" inputmode="numeric" min="100" max="10000" step="50" required value="${u.price}"></label><label class="f">Uzrast dece<input name="kidsAge" maxlength="30" required value="${esc(u.kidsAge)}" placeholder="npr. 1–8 godina"></label></div>
+ <label class="f">Telefon<input name="phone" type="tel" maxlength="30" value="${esc(u.phone||'')}"></label>
+ <label class="f">O meni<textarea name="about" maxlength="500" rows="4" placeholder="Šta voliš da radiš sa decom, iskustvo, jezici…">${esc(u.about)}</textarea></label>
+ <button class="btn">Sačuvaj podatke</button></form>
  <div class="card"><h2>Provera</h2><span class="s m">Prva tri koraka su obavezna da bi te porodice videle. Dokumenta vidi samo tim i brišu se posle provere.</span>
  ${VER.map(([k,t,d,i])=>{const st=u.ver[k]||'none',c={ok:['ok','Provereno'],pending:['wait','Na proveri'],none:['off','Nije poslato'],rejected:['bad','Odbijeno']}[st];return`<div class="vi"><span class="ic ${c[0]}">${ic(i,17)}</span><div class="g"><strong class="s">${t}${['phone','id','meet'].includes(k)?' *':''}</strong><div class="s m">${d}</div></div>${act(k)||`<span class="pill ${c[0]}">${c[1]}</span>`}</div>`}).join('')}</div>
  <button class="btn o" data-act="go" data-v="prof:${id}">Kako me vide porodice</button>`;}
 
 // ---------- čuvanje ----------
 function vBk(b){if(!b)return'<div class="empty">Nije pronađeno.</div>';const me=L.me,isP=b.parent===me,isS=b.sitter===me;if(!isP&&!isS)return'<div class="empty">Nije dostupno.</div>';
- const conf=['accepted','in_progress'].includes(b.status),seeAll=conf||b.status==='done',st=ST[b.status],p=U('j'),B=bl(b.block),tAt=m=>{const x=+B[4].slice(0,2)*60+m;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+ const conf=['accepted','in_progress'].includes(b.status),seeAll=conf||b.status==='done',st=ST[b.status],p=U('j'),B=bl(b.block),hhmm=t=>new Date(t).toTimeString().slice(0,5),tAt=l=>l.t?hhmm(l.t):'',live=b.cin?Math.max(0,Math.floor((Date.now()-b.cin)/6e4)):0;
  let h=`<div class="row">${back()}<div class="g"><h1 style="font-size:23px">${fday(b.date)}, ${B[1].toLowerCase()}</h1><span class="pill ${st[1]}">${st[0]}</span> <span class="s m">${B[2]} h</span></div></div>`;
- h+=`<div class="card"><div class="row">${face(isP?b.sitter:'j',52)}<div class="g"><strong>${isP?esc(U(b.sitter).name):'Porodica '+(seeAll?'Stojanović':'Jelena S.')}</strong><div class="s m">${b.price} din/sat · ≈ ${din(b.price*B[3])}</div></div></div>${seeAll?`<span class="s">${ic('phone',14)} ${esc(isP?U(b.sitter).phone:p.phone)}${isS?' · '+esc(p.addr):''}</span>`:`<span class="s m">${isS?'U kući: '+esc(p.home)+'. Adresa i telefon se vide kad prihvatiš.':'Telefon se vidi kad dadilja prihvati.'}</span>`}</div>`;
- if(b.status==='in_progress')h+=`<div class="card plum"><span class="s">Čuvanje u toku od ${tAt(0)} · dolazak potvrđen na adresi</span><span class="big">${Math.floor(b.el/60)} h ${b.el%60} min</span></div>`;
- if(b.status==='done')h+=`<div class="card"><div class="row sb s"><span class="m">Trajanje (po 15 min)</span><strong>${Math.floor(b.mins/60)} h ${b.mins%60} min</strong></div><div class="row sb"><strong>Ukupno</strong><span class="big" style="font-size:28px">${din(b.total)}</span></div><span class="s m">Plaća se direktno dadilji.</span></div>`;
- if(isP||(isS&&seeAll))h+=`<div class="card ${isS&&conf?'plum':''}"><h3>Primopredaja</h3>${p.kids.map(k=>(k.al?`<div class="alert">${ic('alert',18)}<span><strong>${esc(k.n)}:</strong> alergija — ${esc(k.al)}</span></div>`:'')+`<span class="s"><strong>${esc(k.n)} (${esc(k.a)}):</strong> ${esc(k.r)}</span>`).join('')}${isP&&!seeAll?'<span class="s m">Dadilja ovo vidi tek kad prihvati.</span>':''}</div>`;
+ h+=`<div class="card"><div class="row">${face(isP?b.sitter:'j',52)}<div class="g"><strong>${isP?esc(U(b.sitter).name):(seeAll?famFull():'Porodica '+famShort())}</strong><div class="s m">${b.price} din/sat · ≈ ${din(b.price*B[3])}</div></div></div>${seeAll?`<span class="s">${ic('phone',14)} ${esc(isP?U(b.sitter).phone:p.phone)}${isS?' · '+esc(p.addr):''}</span>`:`<span class="s m">${isS?'U kući: '+esc(p.home)+'. Adresa i telefon se vide kad prihvatiš.':'Telefon se vidi kad dadilja prihvati.'}</span>`}</div>`;
+ if(b.status==='in_progress')h+=`<div class="card plum"><span class="s">Čuvanje u toku od ${hhmm(b.cin)} · dolazak potvrđen na adresi</span><span class="big">${Math.floor(live/60)} h ${live%60} min</span></div>`;
+ if(b.status==='done')h+=`<div class="card">${b.cin?`<div class="row sb s"><span class="m">Dolazak – odlazak</span><strong>${hhmm(b.cin)} – ${hhmm(b.cout||b.cin)}</strong></div>`:''}<div class="row sb s"><span class="m">Obračunato (po 15 min)</span><strong>${Math.floor(b.mins/60)} h ${b.mins%60} min</strong></div><div class="row sb"><strong>Ukupno</strong><span class="big" style="font-size:28px">${din(b.total)}</span></div><span class="s m">Plaća se direktno dadilji.</span></div>`;
+ if(isP||(isS&&seeAll))h+=`<div class="card ${isS&&conf?'plum':''}"><h3>Primopredaja</h3>${p.kids.map(k=>(k.al?`<div class="alert">${ic('alert',18)}<span><strong>${esc(k.n)}:</strong> alergija — ${esc(k.al)}</span></div>`:'')+`<span class="s"><strong>${esc(k.n)} (${esc(k.a)}):</strong> ${esc(k.r)}</span>`+(k.lek?`<span class="s"><strong>Lekovi:</strong> ${esc(k.lek)}</span>`:'')).join('')}${isP&&!seeAll?'<span class="s m">Dadilja ovo vidi tek kad prihvati.</span>':''}</div>`;
  else h+=`<div class="card"><h3>Deca</h3><div class="tags">${p.kids.map(k=>`<span class="tag">${esc(k.a)}</span>`).join('')}</div><span class="s m">Imena, alergije i rutina stižu kad prihvatiš.</span></div>`;
  if(isS&&b.status==='pending')h+=`<div class="btns"><button class="btn o" data-act="decline" data-v="${b.id}">Odbij</button><button class="btn" data-act="accept" data-v="${b.id}">Prihvati</button></div>`;
  if(isS&&b.status==='accepted')h+=`<button class="btn" data-act="cin" data-v="${b.id}">${ic('pin')}Stigla sam</button>`;
- if(isS&&b.status==='in_progress')h+=`<div class="card"><h3>Upiši u dnevnik</h3><div class="quick">${Object.entries(LOGS).map(([k,l])=>`<button class="chip" data-act="log" data-v="${b.id}" data-k="${k}">${l}</button>`).join('')}</div></div><button class="btn o" data-act="skip" data-v="${b.id}">Test: premotaj 1 sat</button><button class="btn k" data-act="cout" data-v="${b.id}">Završi čuvanje</button>`;
+ if(isS&&b.status==='in_progress')h+=`<div class="card"><h3>Upiši u dnevnik</h3><div class="quick">${Object.entries(LOGS).map(([k,l])=>`<button class="chip" data-act="log" data-v="${b.id}" data-k="${k}">${l}</button>`).join('')}</div></div><button class="btn k" data-act="cout" data-v="${b.id}">Završi čuvanje</button>`;
  if(b.status==='done'){const mine=S.rt.find(r=>r.b===b.id&&r.from===me),oth=S.rt.find(r=>r.b===b.id&&r.from!==me),opts=isP?['Tačna','Deca je vole','Slala ažuriranja','Sredila za sobom']:['Platili na vreme','Jasna uputstva','Poštovali dogovor','Prijatni'];
   h+=mine?`<div class="card"><strong>Tvoja ocena: ${stars(mine.v)}</strong><span class="s ${oth?'':'m'}">${oth?(isP?'Teodora':'Porodica')+' je ocenila tebe: '+stars(oth.v):'Ocene se otkrivaju kad oceni i druga strana (ili posle 7 dana).'}</span></div>`:
   `<div class="card"><h3>${isP?'Kako je prošlo čuvanje?':'Kakva je bila porodica?'}</h3><div class="stars">${[1,2,3,4,5].map(i=>`<button data-act="star" data-v="${i}" class="${i<=L.star?'on':''}" aria-label="${i} od 5">${ic('star',34)}</button>`).join('')}</div><div class="tags">${opts.map(t=>`<button class="chip ${L.tags.includes(t)?'on':''}" data-act="tag" data-v="${t}">${t}</button>`).join('')}</div><input id="rc" maxlength="200" placeholder="Utisak (opciono)" aria-label="Utisak"><button class="btn" data-act="rate" data-v="${b.id}">Pošalji ocenu</button></div>`;}
- if(b.logs.length)h+=`<h2>Dnevnik</h2>${b.logs.map(l=>`<div class="tl-i"><span class="tl-d">${tAt(l.m)}</span><strong style="align-self:center">${esc(l.k)}</strong></div>`).join('')}`;
+ if(b.logs.length)h+=`<h2>Dnevnik</h2>${b.logs.map(l=>`<div class="tl-i"><span class="tl-d">${tAt(l)}</span><strong style="align-self:center">${esc(l.k)}</strong></div>`).join('')}`;
  if((isP&&['pending','accepted'].includes(b.status))||(isS&&b.status==='accepted'))h+=`<button class="btn d" data-act="cancel" data-v="${b.id}">Otkaži čuvanje</button>`;
  h+=`<button class="btn o sm" style="align-self:center" data-act="go" data-v="report:${isP?b.sitter:'j'}">${ic('flag',15)}Prijavi problem</button>`;return h;}
 
@@ -311,7 +344,7 @@ const REASONS=['Nije došla / kasnila bez javljanja','Neprimereno ponašanje','L
 function vReport(k){const q=L.rd||(L.rd={r:REASONS[0]});return`<div class="row">${back(U(k).role==='p'?'home':'prof:'+k)}<h1>Prijavi problem</h1></div><div class="card"><span class="s">Prijava ide timu Dadice, ne osobi koju prijavljuješ. Lažne prijave se takođe beleže.</span><label class="f">Šta se desilo<select data-r="1">${REASONS.map(r=>`<option ${r===q.r?'selected':''}>${r}</option>`).join('')}</select></label>
  ${['Bezbednost deteta','Nasilje ili pretnje prema dadilji'].includes(q.r)?`<div class="alert">${ic('alert',18)}<span>Ako je neko u opasnosti <strong>sada</strong>, prvo pozovi policiju 192 ili hitnu 194. Nalog se odmah privremeno sklanja dok tim ne proveri.</span></div>`:''}<button class="btn" data-act="report" data-v="${k}">Pošalji prijavu</button></div>`;}
 function vQueue(){const it=[];for(const[k,u]of Object.entries(S.users))if(u.ver)for(const[v,st]of Object.entries(u.ver))if(st==='pending')it.push([k,v]);
- return`<div class="row sb"><div><span class="s m">Admin</span><h1>Provere</h1></div><button class="btn d sm" data-act="reset">Vrati test</button></div><div class="card mint"><span class="s">Ti ne zapošljavaš dadilje. Proveravaš da su ljudi oni za koje se predstavljaju i rešavaš prijave.</span></div>
+ return`<div class="row sb"><div><span class="s m">Admin</span><h1>Provere</h1></div><button class="btn d sm" data-act="reset">Obriši test podatke</button></div><div class="card mint"><span class="s">Ti ne zapošljavaš dadilje. Proveravaš da su ljudi oni za koje se predstavljaju i rešavaš prijave.</span></div>
  ${it.length?it.map(([k,v])=>{const d=VER.find(x=>x[0]===v);return`<div class="card"><div class="row">${face(k,52)}<div class="g"><strong>${esc(U(k).name)}, ${U(k).age}</strong><div class="s m">${d[1]}</div></div></div><div class="card peach" style="padding:12px"><span class="s">${v==='id'?'Proveri: lice na slici profila je ista osoba kao na LK i selfiju, ime se poklapa, starija od 18.':v==='meet'?'Obavi video razgovor po spisku pitanja, pa potvrdi.':v==='refs'?'Pozovi oba kontakta i potvrdi da je čuvala decu.':'Pogledaj sertifikat i upiši datum.'}</span></div><div class="btns"><button class="btn d" data-act="vrej" data-v="${k}:${v}">Odbij</button><button class="btn" data-act="vok" data-v="${k}:${v}">Odobri</button></div></div>`}).join(''):`<div class="empty">Nema ničeg za proveru.${U('s').ver.id==='none'?' Sara još nije poslala dokumenta.':''}</div>`}`;}
 function vReports(){return`<h1>Prijave</h1>${S.rep.length?S.rep.slice().reverse().map(r=>`<div class="card"><div class="row sb"><strong>${esc(U(r.about).name)}</strong><span class="pill ${r.st==='open'?'bad':'off'}">${r.st==='open'?'Otvorena':r.st==='sus'?'Suspendovan':'Rešena'}</span></div><span class="s">${esc(r.r)} — prijavila ${esc(first(U(r.from).name))}</span>${r.st==='open'?`<div class="btns"><button class="btn o sm" data-act="rdis" data-v="${r.id}">Odbaci</button><button class="btn sm" data-act="rsus" data-v="${r.id}">Suspenduj</button></div>`:''}</div>`).join(''):'<div class="empty">Nema prijava.</div>'}`;}
 
@@ -319,6 +352,8 @@ function vReports(){return`<h1>Prijave</h1>${S.rep.length?S.rep.slice().reverse(
 const Bk=v=>S.bk.find(x=>x.id===+v),Mt=v=>S.meets.find(x=>x.id===+v);
 function go(v){L.view[L.me]=v;if(!v.startsWith('prof:'))L.pick=null;render();scrollTo(0,0)}
 const A={
+ kadd:()=>{L.kedit='new';render()},kedit:v=>{L.kedit=+v;render()},kcancel:()=>{L.kedit=null;render()},
+ kdel:v=>{const i=+v,k=U('j').kids[i];if(!k||L.me!=='j')return;U('j').kids.splice(i,1);L.kedit=null;toast(k.n+' je obrisan/a iz profila.')},
  logout:()=>{L.me=null;L.pick=null;save();render();scrollTo(0,0)},fill:v=>{const a=ACCOUNTS[+v];document.querySelector('#lf [name=e]').value=a.email;document.querySelector('#lf [name=p]').value=a.pass},go:v=>{if(v.startsWith('prof:'))L.pick=null;go(v)},
  help:()=>{L.intro=true;render();scrollTo(0,0)},start:()=>{L.intro=false;render();scrollTo(0,0)},
  guide:()=>{const i=stepNow();if(i<0||STEPS[i][0]!==L.me)return;L.intro=false;go(tgt(i))},
@@ -332,10 +367,10 @@ const A={
  accept:v=>{const b=Bk(v);if(slot(b.sitter,b.date,b.block)!=='free')return toast('Taj termin ti više nije slobodan.');b.status='accepted';S.bk.filter(x=>x!==b&&x.sitter===b.sitter&&x.date===b.date&&x.block===b.block&&x.status==='pending').forEach(x=>x.status='declined');toast('Prihvaćeno. Termin je sada zauzet u tvom kalendaru.');render()},
  decline:v=>{Bk(v).status='declined';render()},
  cancel:v=>{Bk(v).status='cancelled';toast('Čuvanje je otkazano, termin je opet slobodan.');go('home')},
- cin:v=>{const b=Bk(v);b.status='in_progress';b.el=0;b.logs.unshift({m:0,k:'Dolazak potvrđen na adresi'});render()},
- log:(v,el)=>{const b=Bk(v);b.logs.unshift({m:b.el,k:LOGS[el.dataset.k]});toast('Upisano u dnevnik.');render()},
+ cin:v=>{const b=Bk(v);if(b.date!==DAYS[0])return toast('Dolazak potvrđuješ na dan čuvanja ('+fday(b.date).toLowerCase()+').');b.status='in_progress';b.cin=Date.now();b.logs.unshift({t:Date.now(),k:'Dolazak potvrđen na adresi'});render()},
+ log:(v,el)=>{const b=Bk(v);b.logs.unshift({t:Date.now(),k:LOGS[el.dataset.k]});toast('Upisano u dnevnik.');render()},
  skip:v=>{Bk(v).el+=60;render()},
- cout:v=>{const b=Bk(v);b.mins=Math.max(15,Math.ceil(Math.max(0,b.el-2)/15)*15);b.total=Math.round(b.mins/60*b.price);b.status='done';b.logs.unshift({m:b.el,k:'Odlazak'});toast('Završeno. Obračun: '+din(b.total)+'.');render()},
+ cout:v=>{const b=Bk(v);const mm=(Date.now()-(b.cin||Date.now()))/6e4;b.mins=Math.max(15,Math.ceil(Math.max(0,mm-2)/15)*15);b.total=Math.round(b.mins/60*b.price);b.status='done';b.cout=Date.now();b.logs.unshift({t:Date.now(),k:'Odlazak'});toast('Završeno. Obračun: '+din(b.total)+'.');render()},
  star:v=>{L.star=+v;render()},tag:v=>{L.tags=L.tags.includes(v)?L.tags.filter(x=>x!==v):[...L.tags,v];render()},
  rate:v=>{const b=Bk(v),to=L.me===b.parent?b.sitter:b.parent;if(L.me===b.parent&&!deal('j',b.sitter))return toast('Ocena je moguća samo posle dogovora.');if(S.rt.some(r=>r.b===b.id&&r.from===L.me))return;S.rt.push({b:b.id,from:L.me,to,v:INP.star,tags:[...INP.tags],c:(INP.rc||'').trim().slice(0,200)});L.star=5;L.tags=[];toast(S.rt.some(r=>r.b===b.id&&r.from===to)?'Obe strane su ocenile — ocene su sada vidljive.':'Hvala! Ocena se otkriva kad oceni i druga strana.');render()},
  tog:v=>{const[d,b]=v.split('|'),u=U(L.me);u.cal[d][b]=!u.cal[d][b];if(L.me==='t')S.flags.calT=true;render()},
@@ -346,12 +381,18 @@ const A={
  report:k=>{if(!INP.rd)return;const r=INP.rd.r,auto=['Bezbednost deteta','Nasilje ili pretnje prema dadilji'].includes(r);S.rep.push({id:S.rid++,from:L.me,about:k,r,st:'open'});if(auto)U(k).susp=true;L.rd=null;toast(auto?'Prijava je poslata, nalog je odmah sklonjen dok se ne proveri.':'Prijava je poslata timu.');go('home')},
  rdis:v=>{const r=S.rep.find(x=>x.id===+v);r.st='done';U(r.about).susp=false;render()},
  rsus:v=>{const r=S.rep.find(x=>x.id===+v);r.st='sus';U(r.about).susp=true;render()}};
-const LOCAL=new Set(['go','help','start','guide','pick','mmode','star','tag','logout','fill']);
+const LOCAL=new Set(['go','help','start','guide','pick','mmode','star','tag','logout','fill','kadd','kedit','kcancel']);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const k=el.dataset.act,f=A[k];if(!f)return;
  if(LOCAL.has(k)){f(el.dataset.v,el);save();return}
  if(k==='reset'&&!confirm('Obrisati sve test podatke za sva tri naloga?'))return;
+ if(k==='kdel'&&!confirm('Obrisati ovo dete iz profila?'))return;
  INP={rc:(document.getElementById('rc')||{}).value||'',pick:L.pick,rd:L.rd,star:L.star,tags:[...(L.tags||[])],mode:L.meetMode};
  mutate(()=>f(el.dataset.v,el))});
+document.addEventListener('submit',e=>{const id=e.target.id;if(!['pf','kf','sf'].includes(id))return;e.preventDefault();const f=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,String(v).trim()]));
+ if(id==='pf'){if(L.me!=='j'||!f.name)return;mutate(()=>{Object.assign(U('j'),{name:f.name.slice(0,60),phone:f.phone.slice(0,30),addr:f.addr.slice(0,100),home:f.home.slice(0,300)});toast('Profil je sačuvan.')})}
+ if(id==='kf'){if(L.me!=='j'||!f.n||!f.a)return;const ke=L.kedit,kid={n:f.n.slice(0,30),a:f.a.slice(0,20),al:f.al.slice(0,120),lek:f.lek.slice(0,120),r:f.r.slice(0,400)};L.kedit=null;save();mutate(()=>{const ks=U('j').kids;if(ke==='new')ks.push(kid);else if(ks[ke])ks[ke]=kid;toast(kid.n+' je sačuvan/a.')})}
+ if(id==='sf'){const u=U(L.me);if(!u||u.role!=='s')return;const age=+f.age,exp=+f.exp,price=+f.price;if(!(age>=18&&age<=99))return toast('Dadilja mora imati najmanje 18 godina.');if(!(exp>=0&&exp<=60&&price>=100&&price<=10000))return toast('Proveri iskustvo i cenu.');
+  mutate(()=>{Object.assign(U(L.me),{name:f.name.slice(0,60),age,exp,price,job:f.job.slice(0,60),kidsAge:f.kidsAge.slice(0,30),phone:f.phone.slice(0,30),about:f.about.slice(0,500)});toast('Podaci su sačuvani. Porodice ih vide odmah.')})}});
 document.addEventListener('submit',e=>{if(e.target.id!=='lf')return;e.preventDefault();const fd=new FormData(e.target);const a=ACCOUNTS.find(x=>x.email===String(fd.get('e')).trim().toLowerCase()&&x.pass===fd.get('p'));
  if(!a){L.err='Pogrešan email ili lozinka.';render();return}L.err='';L.me=a.id;L.intro=true;L.view[a.id]=L.view[a.id]||'home';save();render();scrollTo(0,0)});
 document.addEventListener('change',e=>{const t=e.target;
@@ -359,6 +400,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.r){L.rd.r=t.value;save();render()}
  if(t.dataset.up&&t.files&&t.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=240,m=Math.min(im.width,im.height);c.width=c.height=s;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,s,s);const ph=c.toDataURL('image/jpeg',.8);mutate(()=>{U(L.me).photo=ph;toast('Slika je promenjena.')})};im.src=fr.result};fr.readAsDataURL(t.files[0])}});
 async function boot(){if(REMOTE){try{const row=await pull();S=row.data;SV=row.version;ensure()}catch(e){syncErr='Nema veze sa bazom ('+e.message+'), radim lokalno.';localLoad()}}else localLoad();render();if(REMOTE)setInterval(refresh,4000)}
+setInterval(()=>{if(!S||!L.me)return;const v=L.view[L.me]||'';const a=document.activeElement;if(a&&a.matches&&a.matches('input,select,textarea'))return;if(v.startsWith('bk:')){const b=S.bk.find(x=>x.id===+v.slice(3));if(b&&b.status==='in_progress')render()}},30000);
 boot();
 }
 </script>

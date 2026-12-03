@@ -12,12 +12,13 @@ Mreža koja povezuje porodice i proverene dadilje. Ovo je **test**: imena, slike
 
 Na ekranu za prijavu postoji dugme „Popuni“ za svaki nalog.
 
-## Kako se testira
+## Kako se koristi
 
-1. Otvori sajt na tri telefona i na svakom se prijavi drugim nalogom.
-2. Traka ispod zaglavlja kaže čiji je red. Kad je tvoj, dugme „Vodi me“ te odvede na pravo mesto.
-3. Scenario: porodica zakazuje upoznavanje → dadilja prihvata → porodica beleži dogovor i zakazuje čuvanje → dadilja prihvata, „Stigla sam“, dnevnik, „Završi“ → obe strane se ocenjuju → dadilja menja kalendar → admin odobrava novu dadilju Saru.
-4. Admin na ekranu „Provere“ ima dugme „Vrati test“, koje sve vraća na početak za sve naloge.
+Aplikacija radi kao da je puštena, samo sa tri test naloga. Nema vodiča ni simulacija vremena.
+
+- **Porodica**: popunjava profil i decu (Moj profil), pregleda dadilje, zakazuje upoznavanje, posle dogovora zakazuje čuvanje u slobodnom terminu, prati dnevnik i ocenjuje.
+- **Dadilja**: popunjava svoje podatke, otvara i zatvara termine (Kalendar), prihvata upoznavanja i čuvanja, na dan čuvanja potvrđuje dolazak, vodi dnevnik i završava čuvanje. Trajanje se računa po stvarnom vremenu.
+- **Admin**: odobrava provere i rešava prijave. Dugme „Obriši test podatke“ vraća sve na početak za sva tri naloga.
 
 ## Postavljanje na GitHub Pages (besplatno)
 
