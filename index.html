@@ -2,6 +2,8 @@
 <html lang="sr">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dadica – test</title>
 <link rel="icon" href="dadica-znak.svg" type="image/svg+xml">
@@ -13,12 +15,12 @@
    PICTURE: profil dadilje sa slikom i nedeljnim kalendarom slobodno/zauzeto
    COLOUR and TYPE: breskva podloga, korala za akcije, šljiva za tekst, menta za slobodno; Fredoka + Inter
    LAYOUT: jedna kolona do 480px, uloge na vrhu, vodič ispod, meni pri dnu */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
  --bg:light-dark(#FFFFFF,#17131D);--card:light-dark(#FFFFFF,#231D2B);--ink:light-dark(#2A2340,#F3EEF8);--mut:light-dark(#625A78,#B7AEC6);
  --line:light-dark(#ECE8F1,#352C40);--pri:light-dark(#D94F3D,#FF8A76);--pri-ink:light-dark(#fff,#2A1010);--pri-s:light-dark(#FFE6DE,#3A2226);
  --mint:light-dark(#137A5B,#5FD3A8);--mint-s:light-dark(#DDF5EC,#17352B);--warn:light-dark(#8A4B00,#FFC979);--warn-s:light-dark(#FFF0CF,#3A2E15);
  --red:light-dark(#A11D1D,#FFA3A3);--red-s:light-dark(#FDE4E4,#3D1B1F);--plum:light-dark(#2A2340,#3A3150);--sh:0 1px 2px rgba(42,35,64,.06),0 6px 20px rgba(42,35,64,.06)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;margin:0;line-height:1.1}
