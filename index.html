@@ -75,6 +75,15 @@ textarea{padding:10px 12px;resize:vertical;line-height:1.45}
 .bar{position:relative;height:18px;border-radius:6px;background:var(--line);overflow:hidden}.bar .seg{position:absolute;top:0;bottom:0}.seg.free{background:var(--mint)}.seg.busy{background:var(--red)}.seg.oth{background:var(--mut);opacity:.35}.tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.8)}
 .ticks{position:relative;height:14px;font-size:10.5px;color:var(--mut)}.ticks span{position:absolute;transform:translateX(-50%)}
 .segtxt{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;margin-top:3px}.segtxt .free{color:var(--mint);font-weight:600}.segtxt .busy{color:var(--red);font-weight:600}.segtxt .oth,.segtxt .no{color:var(--mut)}
+.dstrip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;scrollbar-width:none}
+.dchip{flex:none;scroll-snap-align:start;width:58px;min-height:64px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font:inherit}
+.dchip .dw{font-size:11.5px;font-weight:600;color:var(--mut)}.dchip .dn{font:600 16px Fredoka,Inter,sans-serif}.dchip .dd{width:7px;height:7px;border-radius:50%;background:transparent;margin-top:2px}.dchip .dd.f{background:var(--mint)}.dchip .dd.b{background:var(--red)}
+.dchip.on{border-color:var(--pri);background:var(--pri-s)}.dchip.on .dw{color:var(--pri)}
+.bar.big{height:24px;border-radius:8px;margin-top:4px}
+.slotlist{display:flex;flex-direction:column;gap:8px}
+.slotc{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border-left:5px solid var(--line);background:#F7F5FA}
+.slotc strong{display:block;font-size:15px}.slotc span{font-size:12.5px;color:var(--mut)}
+.slotc.free{border-left-color:var(--mint);background:var(--mint-s)}.slotc.free span{color:var(--mint)}.slotc.busy{border-left-color:var(--red);background:var(--red-s)}.slotc.busy span{color:var(--red)}.slotc.oth{border-left-color:var(--mut);opacity:.8}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
 .chip{min-height:44px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter;cursor:pointer}
@@ -154,6 +163,31 @@ function daySegs(id,d,city){const d0=d+'T00:00',d1=nextDay(d)+'T00:00',clip=x=>(
  const av=(U(id).slots||[]).filter(inD).map(a=>({...clip(a),c:a.c}));
  const out=[];for(const a of av){const k=!city||a.c===city?'free':'oth';for(const p of minus([a],busy))out.push({...p,k,c:a.c})}
  return out.concat(busy).sort((x,y)=>x.s<y.s?-1:1)}
+function firstStart(k,city){const f=freeSegs(k,city)[0];if(!f)return{d:DAYS14[1],t:'18:00'};const t=Math.ceil(Math.max(toT(f.s),Date.now())/18e5)*18e5,x=fmtDT(t);return{d:dP(x),t:tP(x)}}
+function schedView(id,opts={}){const city=opts.city||'',u=U(id),now=nowS(),multi=(u.cities||[]).length>1;
+ const busy=busyOf(id).map(x=>({s:x.s,e:x.e,k:'busy'}));
+ const free=minus(avOf(id,city),busyOf(id)).map(x=>({...x,k:'free',c:city}));
+ const others=city?u.cities.filter(c=>c!==city).flatMap(c=>minus(avOf(id,c),busyOf(id)).map(x=>({...x,k:'oth',c}))):[];
+ const own=!city?u.cities.flatMap(c=>minus(avOf(id,c),busyOf(id)).map(x=>({...x,k:'free',c}))):[];
+ const all=(city?free.concat(others):own).concat(busy).filter(x=>x.e>now).sort((a,b)=>a.s<b.s?-1:1);
+ const on=d=>all.filter(x=>x.s<nextDay(d)+'T00:00'&&x.e>d+'T00:00');
+ let sd=L.sday&&DAYS14.includes(L.sday)?L.sday:(DAYS14.find(d=>on(d).some(x=>x.k==='free'))||DAYS14[0]);
+ const chips=DAYS14.map(d=>{const f=on(d).some(x=>x.k==='free'),b=on(d).some(x=>x.k==='busy'),dt=new Date(d+'T12:00');
+  return`<button class="dchip ${d===sd?'on':''}" data-act="sday" data-v="${d}" aria-pressed="${d===sd}"><span class="dw">${d===DAYS14[0]?'Danas':d===DAYS14[1]?'Sutra':DK[dt.getDay()]}</span><span class="dn">${dt.getDate()}.${dt.getMonth()+1}.</span><span class="dd ${f?'f':b?'b':''}"></span></button>`}).join('');
+ const d0=sd+'T00:00',d1=nextDay(sd)+'T00:00',items=on(sd);
+ const pos=t=>Math.max(0,Math.min(100,(toT(t)-toT(d0))/864e5*100));
+ const endLab=e=>e>d1?(dP(e)===nextDay(sd)?'sutra ':fday(dP(e))+' ')+tP(e):(e===d1?'24:00':tP(e));
+ const stLab=st=>st<d0?(dP(st)===fmtDT(toT(d0)-864e5).slice(0,10)?'juče ':fday(dP(st))+' ')+tP(st):tP(st);
+ const card=x=>{const s0=x.s<now?now:x.s,h=hrsBetween(s0,x.e),lab=x.k==='free'?'Slobodna':x.k==='busy'?'Zauzeta':'Radi u drugom gradu';
+  const sub=x.k==='busy'?'potvrđeno čuvanje':x.k==='oth'?esc(x.c):(hLab(Math.round(h*2)/2)+(x.c&&(multi||!city)?' · '+esc(x.c):''));
+  const start=x.s<now?now:x.s,pickT=dP(start)===sd?start:d0,canUse=opts.pick&&x.k==='free';
+  const t30=(()=>{const t=toT(pickT<now?now:pickT),r=Math.ceil(t/18e5)*18e5;return fmtDT(r)})();
+  return`<div class="slotc ${x.k}"><div class="g"><strong>${stLab(x.s<now&&x.k==='free'?now:x.s)} → ${endLab(x.e)}</strong><span>${lab} · ${sub}</span></div>${canUse&&t30<x.e?`<button class="btn sm" data-act="usefree" data-v="${dP(t30)}|${tP(t30)}">Izaberi</button>`:''}</div>`};
+ return`<div class="dstrip" role="group" aria-label="Izaberi dan">${chips}</div>
+ <div class="bar big">${[6,12,18].map(h=>`<i class="tick" style="left:${h/24*100}%"></i>`).join('')}${items.map(x=>`<span class="seg ${x.k}" style="left:${pos(x.s)}%;width:${Math.max(1.5,pos(x.e)-pos(x.s))}%"></span>`).join('')}</div>
+ <div class="ticks"><span style="left:0;transform:none">00</span><span style="left:25%">06</span><span style="left:50%">12</span><span style="left:75%">18</span><span style="left:100%;transform:translateX(-100%)">24</span></div>
+ <div class="slotlist">${items.length?items.map(card).join(''):`<div class="empty" style="padding:14px">${city?'Ovog dana ne radi u gradu '+esc(city)+'.':'Ovog dana nemaš upisano slobodno vreme.'}</div>`}</div>
+ <div class="legend"><span><i style="background:var(--mint)"></i>slobodna</span><span><i style="background:var(--red)"></i>zauzeta</span>${city&&others.length?'<span><i style="background:var(--mut);opacity:.35"></i>drugi grad</span>':''}<span><i class="dot0" style="background:var(--mint);border-radius:50%"></i>dan sa slobodnim vremenom</span></div>`}
 function dayBars(id,opts={}){const city=opts.city||'',rows=DAYS14.map(d=>{const segs=daySegs(id,d,city);if(opts.compact&&!segs.length)return'';
  const pos=t=>((toT(t)-toT(d+'T00:00'))/864e5*100).toFixed(2);
  return`<div class="dayrow"><span class="dl">${fday(d)}</span><div class="g"><div class="bar">${[6,12,18].map(h=>`<i class="tick" style="left:${h/24*100}%"></i>`).join('')}${segs.map(x=>`<span class="seg ${x.k}" style="left:${pos(x.s)}%;width:${Math.max(1.5,pos(x.e)-pos(x.s))}%"></span>`).join('')}</div>
@@ -311,11 +345,11 @@ function vSitters(){const f=L.filter||(L.filter={city:''});const city=selCity();
 function vProf(k){const u=U(k),sc=score(k),isJ=L.me==='j',m=rel('j',k),dl=deal('j',k),pk=L.pick;
  let act='';const city=selCity(),works=u.cities.includes(city),now=nowS();
  if(isJ&&canWork(k)&&works){
-  if(!m||m.outcome==='nodeal'||m.status==='declined'){const q=L.mq&&L.mq.k===k?L.mq:(L.mq={k,d:DAYS14[1],t:'18:00',mode:'uživo'});const st=qStart(q),ok=st>now&&isFree(k,st,addHrs(st,.5),city);
+  if(!m||m.outcome==='nodeal'||m.status==='declined'){const q=L.mq&&L.mq.k===k?L.mq:(L.mq={k,...firstStart(k,city),mode:'uživo'});const st=qStart(q),ok=st>now&&isFree(k,st,addHrs(st,.5),city);
    act=`<div class="card peach"><h3>Zakaži upoznavanje</h3><span class="s">Besplatno, 30 minuta, u vreme kad je slobodna.</span>${whenForm('mq',q,1,false)}<div class="row">${['uživo','video'].map(x=>`<button class="chip ${q.mode===x?'on':''}" data-act="mmode" data-v="${x}">${x==='uživo'?'Uživo kod nas':'Video poziv'}</button>`).join('')}</div>
    ${ok?'':`<div class="alert">${ic('alert',16)}<span>${st<=now?'To vreme je prošlo.':'U to vreme nije slobodna u gradu '+esc(city)+'. Pogledaj raspored iznad.'}</span></div>`}<button class="btn" data-act="meet" data-v="${k}" ${ok?'':'disabled'}>Zakaži: ${fday(q.d)} u ${q.t}</button></div>`;}
   else if(!dl)act=meetCard(m,'j');
-  else{const mh=u.minH||1,q=L.bq&&L.bq.k===k?L.bq:(L.bq={k,d:DAYS14[1],t:'18:00',h:Math.max(mh,3)});if(+q.h<mh)q.h=mh;const st=qStart(q),en=qEnd(q),ok=st>=fmtDT(Date.now()-18e5)&&isFree(k,st,en,city);
+  else{const mh=u.minH||1,q=L.bq&&L.bq.k===k?L.bq:(L.bq={k,...firstStart(k,city),h:Math.max(mh,3)});if(+q.h<mh)q.h=mh;const st=qStart(q),en=qEnd(q),ok=st>=fmtDT(Date.now()-18e5)&&isFree(k,st,en,city);
    const freeDay=daySegs(k,q.d,city).filter(x=>x.k==='free').map(x=>tP(x.s)+'–'+(x.e.endsWith('T00:00')&&dP(x.e)!==q.d?'24:00':tP(x.e))).join(', ');
    act=`<div class="card peach"><h3>Zakaži čuvanje</h3><span class="s">Izaberi početak i koliko ti treba: od sat vremena do više dana.${mh>1?' Najkraće čuvanje kod nje: '+hLab(mh)+'.':''}</span>${whenForm('bq',q,mh,true)}
    ${ok?`<div class="card mint" style="padding:12px"><span class="s"><strong>Slobodna je ceo period</strong><br>${fRange(st,en)} · ${hLab(+q.h)} · ≈ <strong>${din(priceFor(u,+q.h))}</strong>${u.dayPrice&&+q.h>=8?' (cena za ceo dan)':''}</span></div>`:`<div class="alert">${ic('alert',16)}<span>${st<fmtDT(Date.now()-18e5)?'To vreme je prošlo.':'Nije slobodna ceo period. '+(freeDay?'Tog dana je slobodna: '+freeDay+'.':'Tog dana ne radi u gradu '+esc(city)+'.')}</span></div>`}
@@ -326,7 +360,7 @@ function vProf(k){const u=U(k),sc=score(k),isJ=L.me==='j',m=rel('j',k),dl=deal('
  <div class="facts" style="width:100%"><div class="fact"><b>${sc.avg||'—'}</b><span>${sc.n} ocena</span></div><div class="fact"><b>${u.exp} god.</b><span>iskustva</span></div><div class="fact"><b>${u.price}</b><span>din/sat${u.dayPrice?' · dan '+u.dayPrice:''}</span></div></div></div>
  ${u.susp?'<div class="card warn"><strong>Nalog je privremeno suspendovan</strong></div>':''}
  <div class="card"><h3>O meni</h3><p class="s">${esc(u.about)}</p><div class="tags"><span class="tag">Čuva: ${esc(u.kidsAge)}</span><span class="tag">${sc.done} čuvanja</span><span class="tag">${sc.repeat} porodica ponovo</span><span class="tag">Radi u: ${u.cities.map(esc).join(', ')}</span><span class="tag">Najkraće čuvanje: ${hLab(u.minH||1)}</span></div></div>
- <div class="card"><div class="row sb"><h3>Kad je slobodna</h3><span class="s m">sledeće 2 nedelje</span></div>${isJ?`<span class="s m">Prikaz za grad: <strong>${esc(selCity())}</strong>. Radi u: ${u.cities.map(esc).join(', ')}.</span>`:`<span class="s m">Radi u: ${u.cities.map(esc).join(', ')}</span>`}${dayBars(k,{city:isJ?selCity():'',compact:true})}</div>
+ <div class="card"><div class="row sb"><h3>Kad je slobodna</h3><span class="s m">dodirni dan</span></div>${isJ?`<span class="s m">Prikaz za grad: <strong>${esc(selCity())}</strong>. Radi u: ${u.cities.map(esc).join(', ')}.</span>`:`<span class="s m">Radi u: ${u.cities.map(esc).join(', ')}</span>`}${schedView(k,{city:isJ?selCity():'',pick:isJ&&canWork(k)&&works})}</div>
  ${act}
  <div class="card"><h3>Šta je provereno</h3>${VER.map(([key,t,d,i])=>{const st=u.ver[key]||'none',c={ok:['ok','Da'],pending:['wait','Na proveri'],none:['off','Ne'],rejected:['bad','Odbijeno']}[st];return`<div class="vi"><span class="ic ${c[0]}">${ic(i,17)}</span><div class="g"><strong class="s">${t}</strong><div class="s m">${d}</div></div><span class="pill ${c[0]}">${c[1]}</span></div>`}).join('')}</div>
  <h2>Utisci porodica</h2>${sc.rs.map(r=>`<div class="card"><div class="row sb"><strong>${esc(first(U(r.from).name))}</strong>${stars(r.v)}</div>${r.tags.length?`<div class="tags">${r.tags.map(t=>`<span class="tag ok">${esc(t)}</span>`).join('')}</div>`:''}${r.c?`<p class="s">${esc(r.c)}</p>`:''}</div>`).join('')}
@@ -362,7 +396,7 @@ function vCal(){const u=U(L.me),cc=u.cities.includes(L.calCity)?L.calCity:u.citi
  <label class="f">Ponavljanje<select data-aq="rep"><option value="1" ${q.rep==='1'?'selected':''}>Samo jednom</option><option value="d7" ${q.rep==='d7'?'selected':''}>Svaki dan, narednih 7 dana</option><option value="w2" ${q.rep==='w2'?'selected':''}>Isti dan, 2 nedelje zaredom</option></select></label>
  ${ok?`<div class="card mint" style="padding:12px"><span class="s"><strong>${fRange(s0,e0)}</strong> · ${hLab(hrsBetween(s0,e0))} · ${esc(cc)}</span></div>`:`<div class="alert">${ic('alert',16)}<span>Kraj mora biti posle početka, a jedan period najviše 3 dana.</span></div>`}
  <button class="btn" data-act="avadd" ${ok?'':'disabled'}>Dodaj</button></div>
- <div class="card"><h3>Pregled po danima</h3>${dayBars(L.me)}</div>
+ <div class="card"><h3>Pregled po danima</h3>${schedView(L.me)}</div>
  <div class="card"><h3>Upisani periodi</h3>${mine.map(a=>`<div class="row sb" style="border-bottom:1px solid var(--line);padding:6px 0"><span class="s"><strong>${fRange(a.s,a.e)}</strong><br><span class="m">${esc(a.c)} · ${hLab(hrsBetween(a.s,a.e))}</span></span><button class="btn d sm" style="min-height:40px" data-act="avdel" data-v="${a.id}" aria-label="Obriši period">Obriši</button></div>`).join('')||'<span class="s m">Nema upisanih perioda.</span>'}</div>`;}
 
 function famFull(){return'Porodica '+(U('j').name.split(' ').slice(1).join(' ')||U('j').name)}
@@ -445,6 +479,8 @@ const A={
  help:()=>{L.intro=true;render();scrollTo(0,0)},start:()=>{L.intro=false;render();scrollTo(0,0)},
  guide:()=>{const i=stepNow();if(i<0||STEPS[i][0]!==L.me)return;L.intro=false;go(tgt(i))},
  reset:()=>{if(L.me!=='a')return;S=seed();toast('Test je vraćen na početak za sve naloge.')},
+ sday:v=>{L.sday=v;render()},
+ usefree:v=>{const[d,t]=v.split('|'),k=(L.view[L.me]||'').slice(5);if(deal('j',k)){L.bq={...(L.bq&&L.bq.k===k?L.bq:{h:Math.max(U(k).minH||1,3)}),k,d,t}}else{L.mq={...(L.mq&&L.mq.k===k?L.mq:{mode:'uživo'}),k,d,t}}render();const f=document.querySelector('[data-bq],[data-mq]');if(f)f.closest('.card').scrollIntoView({behavior:'smooth',block:'center'});toast('Vreme je upisano u formu ispod.')},
  fqon:v=>{L.fq=L.fq||{d:DAYS14[1],t:'18:00',h:3};L.fq.on=v==='1';render()},mmode:v=>{if(L.mq)L.mq.mode=v;render()},
  preset:v=>{const p=PRESETS[+v];if(!p)return;const q=L.aq;const[d,t,d2,t2]=p[1](q.d);Object.assign(q,{d,t,d2,t2});render()},
  meet:k=>{const q=INP.mq;if(!q)return;const st=qStart(q),city=selCity();if(!(st>nowS()&&isFree(k,st,addHrs(st,.5),city)))return toast('U to vreme nije slobodna.');S.meets.push({id:S.nid++,parent:'j',sitter:k,start:st,city,mode:q.mode||'uživo',status:'pending',outcome:null});toast('Zahtev za upoznavanje je poslat '+first(U(k).name)+'.')},
@@ -473,7 +509,7 @@ const A={
  report:k=>{if(!INP.rd)return;const r=INP.rd.r,auto=['Bezbednost deteta','Nasilje ili pretnje prema dadilji'].includes(r);S.rep.push({id:S.rid++,from:L.me,about:k,r,st:'open'});if(auto)U(k).susp=true;L.rd=null;toast(auto?'Prijava je poslata, nalog je odmah sklonjen dok se ne proveri.':'Prijava je poslata timu.');go('home')},
  rdis:v=>{const r=S.rep.find(x=>x.id===+v);r.st='done';U(r.about).susp=false;render()},
  rsus:v=>{const r=S.rep.find(x=>x.id===+v);r.st='sus';U(r.about).susp=true;render()}};
-const LOCAL=new Set(['fqon','preset','ccity','go','help','start','guide','pick','mmode','star','tag','logout','fill','kadd','kedit','kcancel']);
+const LOCAL=new Set(['sday','usefree','fqon','preset','ccity','go','help','start','guide','pick','mmode','star','tag','logout','fill','kadd','kedit','kcancel']);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const k=el.dataset.act,f=A[k];if(!f)return;
  if(LOCAL.has(k)){f(el.dataset.v,el);save();return}
  if(k==='reset'&&!confirm('Obrisati sve test podatke za sva tri naloga?'))return;
